@@ -295,7 +295,7 @@ p { margin: 0; }
 .field input::placeholder { color: #555; }
 .field input:focus, .field select:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px rgba(182,255,0,.15); }
 .field input[aria-invalid="true"] { border-color: #ff5a5a; }
-.form__status { min-height: 1.3em; font-size: .9rem; color: var(--lime); text-align: center; }
+.form__status { display: grid; justify-items: center; gap: .7rem; min-height: 1.3em; font-size: .9rem; color: var(--lime); text-align: center; }
 .form__status.is-error { color: #ff7a7a; }
 
 /* Footer */

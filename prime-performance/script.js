@@ -134,9 +134,15 @@
       return;
     }
     status.classList.remove('is-error');
-    status.textContent = 'Perfeito! Abrindo o WhatsApp para confirmar seu agendamento…';
     const msg = `Olá, Prime Performance! Quero agendar minha aula experimental.\n\nNome: ${nome}\nWhatsApp: ${tel.value}\nObjetivo: ${form.objetivo.value}\nPlano de interesse: ${form.plano.value}`;
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    const link = document.createElement('a');
+    link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.className = 'btn btn--ghost';
+    link.textContent = 'Enviar pelo WhatsApp';
+    status.textContent = 'Perfeito! Confirme seu agendamento pelo WhatsApp: ';
+    status.append(link);
     form.reset();
   });
 
