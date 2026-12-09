@@ -13,7 +13,7 @@ Mode: Persuade. Visitor: dono de pequeno negócio local, no celular. Action: abr
 
 THESIS: Um bom site faz o negócio ser encontrado. A página é sinalização esmaltada de rua: placas, setas e trajeto. Recusa o site escuro de agência com hero centralizado e grade de cards iguais.
 
-OWN-WORLD: Azul-esmalte profundo cobrindo regiões inteiras, branco-esmalte frio, tinta azul-marinho para o rodapé, um amarelo de marcação só para "você está aqui". Placas com cantos arredondados, filete branco interno, leve brilho de esmalte. Tipografia Overpass (herança de sinalização rodoviária), pesada nos títulos.
+OWN-WORLD: Cores da marca: preto profundo, branco-esmalte e cinzas, com as faixas diagonais em degradê da arte do logo. Placas brancas com filete interno e parafusos sobre fundo preto; placa escura para o destino Contato. Tipografia Overpass pesada nos títulos. Movimento: títulos revelados palavra a palavra por máscara, imagens abrindo por recorte, faixa rolante de serviços, faixas com parallax, botões magnéticos no desktop.
 
 STORY: O visitante entende que a JAZZBIT faz sites para negócios como o dele, vê os serviços como placas, vê os projetos conceituais, percorre o trajeto de quatro etapas e clica no WhatsApp.
 

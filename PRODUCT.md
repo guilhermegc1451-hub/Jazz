@@ -10,7 +10,7 @@ web
 Donos de pequenos negócios locais (clínicas, lojas, escritórios, prestadores de serviço) que ainda não têm site ou têm um site fraco. Chegam pelo celular, querem entender rápido o que a JAZZBIT faz e se ela é confiável, e então conversar pelo WhatsApp.
 
 ## Product Purpose
-JAZZBIT Digital Agency cria websites institucionais, landing pages, sites comerciais e redesigns. O site da agência existe para gerar conversas no WhatsApp com potenciais clientes. Sucesso = o visitante clica em "Conversar pelo WhatsApp".
+JAZZBIT Digital Agency cria websites institucionais, landing pages, sites comerciais, redesigns e vídeo profissional (produção e edição). O site da agência existe para gerar conversas no WhatsApp com potenciais clientes. Sucesso = o visitante clica em "Conversar pelo WhatsApp".
 
 ## Positioning
 Agência pequena que entrega sites com acabamento de alto padrão para negócios locais: estética, funcionalidade e estratégia, pensados a partir da identidade de cada negócio.
@@ -26,6 +26,7 @@ Contato exclusivamente pelo WhatsApp (+55 12 99707-9233), com mensagem pré-pree
 ## Brand Commitments
 - Nome: JAZZBIT / JAZZBIT Digital Agency.
 - Logo atual (marca de duas faixas inclinadas + "JAZZBIT DIGITAL AGENCY"), raster branco sobre transparente; deve ser mantido.
+- Cores da marca: preto, branco e cinza, com faixas diagonais em degradê cinza (arte oficial do logo). O usuário pediu para manter essas cores.
 - Contato apenas pelo WhatsApp.
 - Não pode parecer template genérico; não pode perder a sofisticação.
 
