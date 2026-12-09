@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Site completo de uma clínica médica fictícia, Clínica Lumen, feito como projeto de portfólio. Traz logo, hero com ilustração, especialidades, equipe, depoimentos, formulário de agendamento, FAQ e rodapé. Visual em verde profundo, creme e pêssego, com tipografia serifada elegante.">
 <meta name="description" content="Clínica Lumen: consultas, exames e acompanhamento com especialistas. Agende online.">
 <meta name="theme-color" content="#0f4c45">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4c45'/%3E%3Cpath d='M32 14v36M14 32h36' stroke='%23f4efe6' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e8a87c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 58V30a22 22 0 0 1 44 0v28z' fill='%230f4c45'/%3E%3Cpath d='M21 58V33a11 11 0 0 1 22 0v25z' fill='%23f7f3ec'/%3E%3Ccircle cx='32' cy='50' r='7' fill='%23e8a87c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -142,6 +142,47 @@ footer a:hover{color:var(--accent)}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .rv.in{opacity:1;transform:none}
 
+
+/* v2 animations & people */
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+.logo .sun{animation:rise 2.4s var(--ease) both}
+.logo:hover .sun{animation:rise 1.2s var(--ease)}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.split.in .w>span{transform:none}
+.rings{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 38%,transparent 0 46px,rgba(244,239,230,.07) 46px 47px)}
+.hero-doc{position:absolute;inset:auto 0 0 0;height:88%;will-change:transform}
+.hero-doc svg{width:100%;height:100%}
+.f3{left:12%;bottom:-1.4rem;animation-delay:-1.5s}
+.avs{display:flex}.avs svg{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);margin-left:-9px}.avs svg:first-child{margin:0}
+.marq{overflow:hidden;background:var(--ink);color:#f4efe6;padding:1.3rem 0;transform:rotate(-1.5deg);margin:2rem -2% 0;width:104%}
+.track{display:flex;gap:2.2rem;width:max-content;animation:mq 32s linear infinite;font-family:Fraunces,serif;font-size:clamp(1.4rem,3vw,2.2rem);align-items:center}
+.track i{color:var(--accent);font-style:normal;font-size:.7em}
+.marq:hover .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(232,168,124,.18),transparent 60%);opacity:0;transition:opacity .4s}
+.card:hover::before{opacity:1}
+.card .ico{transition:transform .5s var(--ease),background .3s}
+.card:hover .ico{transform:rotate(-8deg) scale(1.08);background:#fbe9dc}
+.about{clip-path:inset(0 var(--ci,6%) round 32px);transition:clip-path .1s linear}
+.doc{transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.doc .ph{background:var(--g);overflow:hidden;clip-path:inset(100% 0 0 0);transition:clip-path 1.1s var(--ease)}
+.doc.in .ph{clip-path:inset(0)}
+.doc .ph svg{width:100%;height:100%;transition:transform .8s var(--ease)}
+.doc:hover{transform:translateY(-6px);box-shadow:0 30px 50px -25px rgba(13,36,33,.35)}
+.doc:hover .ph svg{transform:scale(1.06)}
+.doc .crm{font-size:.75rem;color:var(--brand-2);margin-top:.3rem;display:block}
+.qa svg{width:44px;height:44px;border-radius:50%;margin-bottom:.6rem}
+.btn{will-change:transform}
+.btn-primary{position:relative;overflow:hidden;isolation:isolate}
+.btn-primary::after{content:"";position:absolute;inset:0;background:var(--accent);transform:translateY(101%);transition:transform .45s var(--ease);z-index:-1;border-radius:inherit}
+.btn-primary:hover{color:var(--ink)}
+.btn-primary:hover::after{transform:none}
+.steps li{transition:transform .5s var(--ease),background .3s}
+.steps li:hover{transform:translateX(8px);background:rgba(255,255,255,.1)}
+@media (max-width:720px){.f3{display:none}.about{clip-path:none}}
 @media (max-width:960px){
   .hero-grid,.about-grid,.book{grid-template-columns:1fr}
   .hero-art{max-width:420px;margin:0 auto;width:100%}
@@ -164,16 +205,13 @@ footer a:hover{color:var(--accent)}
 </style>
 </head>
 <body>
+<div class="progress" id="progress"></div>
 
 <header id="top">
   <div class="wrap nav">
     <a href="#top" class="logo" aria-label="Clínica Lumen — início">
-      <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="18" fill="#0f4c45"/>
-        <path d="M32 15v34M15 32h34" stroke="#f4efe6" stroke-width="9" stroke-linecap="round"/>
-        <circle cx="32" cy="32" r="6.5" fill="#e8a87c"/>
-      </svg>
-      <span>Lumen<small>Clínica integrada</small></span>
+      <svg class="mark" width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#0f4c45"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#f7f3ec"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/><path d="M6 58h52" stroke="#0f4c45" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>lumen<small>Clínica integrada</small></span>
     </a>
     <ul class="menu" id="menu">
       <li><a href="#servicos">Serviços</a></li>
@@ -192,32 +230,28 @@ footer a:hover{color:var(--accent)}
   <div class="wrap hero-grid">
     <div class="rv">
       <span class="eyebrow">Saúde integrada · desde 2012</span>
-      <h1>Cuidado que <em>enxerga</em> você por inteiro.</h1>
+      <h1 class="split">Cuidado que <em>enxerga</em> você por inteiro.</h1>
       <p class="lead">Consultas, exames e acompanhamento contínuo com especialistas que conversam entre si. Menos espera, mais atenção.</p>
       <div class="cta">
         <a href="#agendar" class="btn btn-primary">Agendar agora →</a>
         <a href="#servicos" class="btn btn-ghost">Conhecer especialidades</a>
       </div>
       <div class="trust">
-        <div><b>18k+</b><span>pacientes atendidos</span></div>
-        <div><b>24</b><span>especialistas</span></div>
+        <div><b data-n="18" data-s="k+">18k+</b><span>pacientes atendidos</span></div>
+        <div><b data-n="24">24</b><span>especialistas</span></div>
         <div><b>4,9★</b><span>avaliação média</span></div>
       </div>
     </div>
     <div class="hero-art rv" aria-hidden="true">
-      <div class="clip"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
-        <circle cx="200" cy="230" r="150" fill="none" stroke="#e8a87c" stroke-opacity=".35" stroke-width="1.5"/>
-        <circle cx="200" cy="230" r="105" fill="none" stroke="#f4efe6" stroke-opacity=".2" stroke-width="1.5"/>
-        <path d="M200 140v180M110 230h180" stroke="#f4efe6" stroke-width="40" stroke-linecap="round" opacity=".95"/>
-        <circle cx="200" cy="230" r="28" fill="#e8a87c"/>
-        <path d="M0 430 Q100 390 200 430 T400 430 V500 H0Z" fill="#f4efe6" opacity=".08"/>
-        <path d="M30 400h60l15-30 20 60 18-45 12 15h245" fill="none" stroke="#e8a87c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-      </svg></div>
+      <div class="clip"><div class="rings"></div><div class="hero-doc" id="heroDoc"></div></div>
       <div class="float f1"><i>📅</i><div><b>Consulta em 48h</b>agenda online</div></div>
       <div class="float f2"><i>🩺</i><div><b>Prontuário único</b>todos os médicos</div></div>
+      <div class="float f3"><span class="avs" id="heroAvs"></span><div><b>+120 hoje</b>pacientes atendidos</div></div>
     </div>
   </div>
 </section>
+
+<div class="marq" aria-hidden="true"><div class="track"><span>Cardiologia</span><i>✦</i><span>Clínica geral</span><i>✦</i><span>Exames</span><i>✦</i><span>Psicologia</span><i>✦</i><span>Dermatologia</span><i>✦</i><span>Nutrição</span><i>✦</i><span>Teleconsulta</span><i>✦</i><span>Check-up</span><i>✦</i><span>Cardiologia</span><i>✦</i><span>Clínica geral</span><i>✦</i><span>Exames</span><i>✦</i><span>Psicologia</span><i>✦</i><span>Dermatologia</span><i>✦</i><span>Nutrição</span><i>✦</i><span>Teleconsulta</span><i>✦</i><span>Check-up</span><i>✦</i></div></div>
 
 <section id="servicos">
   <div class="wrap">
@@ -259,12 +293,7 @@ footer a:hover{color:var(--accent)}
       <div><span class="eyebrow">Corpo clínico</span><h2>Especialistas que você vai querer indicar.</h2></div>
       <p>Profissionais com formação nas principais instituições do país e atualização constante.</p>
     </div>
-    <div class="team">
-      <article class="doc rv"><div class="ph" style="background:linear-gradient(140deg,#1b6b61,#0f4c45)">HA</div><div><h3>Dra. Helena Alves</h3><p>Cardiologia</p></div></article>
-      <article class="doc rv"><div class="ph" style="background:linear-gradient(140deg,#e8a87c,#c97a4f)">RM</div><div><h3>Dr. Rafael Moura</h3><p>Clínica geral</p></div></article>
-      <article class="doc rv"><div class="ph" style="background:linear-gradient(140deg,#5b8c85,#2f5d57)">LC</div><div><h3>Dra. Lívia Costa</h3><p>Dermatologia</p></div></article>
-      <article class="doc rv"><div class="ph" style="background:linear-gradient(140deg,#9a7b5f,#6b513b)">TS</div><div><h3>Tiago Santos</h3><p>Psicologia</p></div></article>
-    </div>
+    <div class="team" id="team"></div>
   </div>
 </section>
 
@@ -272,9 +301,9 @@ footer a:hover{color:var(--accent)}
   <div class="wrap">
     <div class="head rv"><div><span class="eyebrow">Depoimentos</span><h2>Quem cuida com a gente, volta.</h2></div></div>
     <div class="quotes">
-      <figure class="quote rv"><p>“Pela primeira vez senti que o médico tinha tempo para mim. Atendimento impecável do início ao fim.”</p><figcaption><div class="stars">★★★★★</div><small>Mariana P. · paciente há 3 anos</small></figcaption></figure>
-      <figure class="quote rv"><p>“Fiz todos os exames no mesmo dia e o resultado já estava no app. Prático demais.”</p><figcaption><div class="stars">★★★★★</div><small>Carlos E. · check-up</small></figcaption></figure>
-      <figure class="quote rv"><p>“A equipe conversa entre si. Minha nutricionista sabia exatamente o que o cardiologista pediu.”</p><figcaption><div class="stars">★★★★★</div><small>Juliana R. · acompanhamento</small></figcaption></figure>
+      <figure class="quote rv"><p>“Pela primeira vez senti que o médico tinha tempo para mim. Atendimento impecável do início ao fim.”</p><figcaption><div class="stars">★★★★★</div><span class="qa" data-q="0"></span><small>Mariana P. · paciente há 3 anos</small></figcaption></figure>
+      <figure class="quote rv"><p>“Fiz todos os exames no mesmo dia e o resultado já estava no app. Prático demais.”</p><figcaption><div class="stars">★★★★★</div><span class="qa" data-q="1"></span><small>Carlos E. · check-up</small></figcaption></figure>
+      <figure class="quote rv"><p>“A equipe conversa entre si. Minha nutricionista sabia exatamente o que o cardiologista pediu.”</p><figcaption><div class="stars">★★★★★</div><span class="qa" data-q="2"></span><small>Juliana R. · acompanhamento</small></figcaption></figure>
     </div>
   </div>
 </section>
@@ -320,7 +349,7 @@ footer a:hover{color:var(--accent)}
   <div class="wrap">
     <div class="foot">
       <div>
-        <a href="#top" class="logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#1b6b61"/><path d="M32 15v34M15 32h34" stroke="#f4efe6" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="32" r="6.5" fill="#e8a87c"/></svg><span>Lumen<small>Clínica integrada</small></span></a>
+        <a href="#top" class="logo"><svg class="mark" width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#f4efe6"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#0d2421"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/><path d="M6 58h52" stroke="#f4efe6" stroke-width="3" stroke-linecap="round"/></svg><span>lumen<small>Clínica integrada</small></span></a>
         <p style="margin-top:1rem;font-size:.92rem;max-width:18rem">Saúde integrada com cuidado humano.</p>
       </div>
       <div><h4>Clínica</h4><ul><li><a href="#sobre">Sobre</a></li><li><a href="#equipe">Equipe</a></li><li><a href="#depoimentos">Depoimentos</a></li></ul></div>
@@ -336,6 +365,49 @@ footer a:hover{color:var(--accent)}
 </a>
 
 <script>
+{
+// ---------- Ilustrações de pessoas (geradas em SVG)
+const HAIR={
+ short:(c)=>`<path d="M69 88C64 52 84 44 100 44c20 0 36 10 31 44-3-16-14-24-31-23-16-1-27 7-31 23z" fill="${c}"/>`,
+ side:(c)=>`<path d="M68 92C62 50 86 42 102 43c22 1 35 16 30 46-4-14-10-20-20-22-14 8-30 6-44 25z" fill="${c}"/>`,
+ long:(c)=>`<path d="M68 84c2-28 18-38 33-38 18 0 31 12 31 38-10-14-22-20-36-19-12 2-22 8-28 19z" fill="${c}"/>`,
+ bun:(c)=>`<circle cx="100" cy="42" r="15" fill="${c}"/><path d="M69 86c1-27 15-37 31-37 18 0 31 10 31 37-8-13-18-20-31-20s-24 7-31 20z" fill="${c}"/>`,
+ curly:(c)=>[[72,74,13],[80,58,14],[96,50,15],[113,52,14],[126,64,13],[130,80,11],[70,88,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join(''),
+ buzz:(c)=>`<path d="M70 86c0-26 14-36 30-36s30 10 30 36c-6-14-16-19-30-19s-24 5-30 19z" fill="${c}" opacity=".9"/>`
+};
+const BACK={long:(c)=>`<path d="M66 84c-6 30-4 58-10 76h88c-6-18-4-46-10-76z" fill="${c}"/>`};
+function person(o){
+ const {skin,hair,style,top='#fff',bg='none',coat=true,beard=false,glasses=false,shade}=o;
+ const d=shade||'rgba(0,0,0,.12)';
+ return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+ ${bg!=='none'?`<rect width="200" height="200" fill="${bg}"/>`:''}
+ ${BACK[style]?BACK[style](hair):''}
+ <path d="M28 200c2-38 30-58 72-58s70 20 72 58z" fill="${top}"/>
+ ${coat?`<path d="M100 146l-14 54h28z" fill="#cfe3df"/><path d="M84 142l16 30 16-30" fill="none" stroke="#dcd5c9" stroke-width="3"/><path d="M80 150c-4 18 0 30 10 34m30-34c4 18 0 30-10 34" fill="none" stroke="#33413f" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="186" r="5" fill="#33413f"/>`:`<path d="M84 142q16 14 32 0" fill="none" stroke="${d}" stroke-width="4"/>`}
+ <path d="M89 118h22v26q-11 8-22 0z" fill="${skin}"/><path d="M89 126q11 8 22 0v-8H89z" fill="${d}"/>
+ <ellipse cx="70" cy="94" rx="6" ry="9" fill="${skin}"/><ellipse cx="130" cy="94" rx="6" ry="9" fill="${skin}"/>
+ <ellipse cx="100" cy="90" rx="31" ry="37" fill="${skin}"/>
+ ${beard?`<path d="M70 96c2 30 16 40 30 40s28-10 30-40c-6 14-14 18-30 18s-24-4-30-18z" fill="${hair}"/>`:''}
+ ${HAIR[style](hair)}
+ <path d="M84 83q6-4 11 0M105 83q6-4 11 0" fill="none" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>
+ <ellipse cx="89.5" cy="93" rx="2.8" ry="3.4" fill="#2a1d17"/><ellipse cx="110.5" cy="93" rx="2.8" ry="3.4" fill="#2a1d17"/>
+ ${glasses?`<g fill="none" stroke="#2a2a2a" stroke-width="2"><circle cx="89.5" cy="93" r="9"/><circle cx="110.5" cy="93" r="9"/><path d="M98.5 93h3"/></g>`:''}
+ <path d="M100 96q-3 9 2 10" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M90 112q10 7 20 0" fill="none" stroke="#8a3f35" stroke-width="2.6" stroke-linecap="round"/>
+ <circle cx="80" cy="106" r="5" fill="#e07a6a" opacity=".18"/><circle cx="120" cy="106" r="5" fill="#e07a6a" opacity=".18"/>
+ </svg>`;
+}
+const DOCS=[
+ {n:'Dra. Helena Alves',e:'Cardiologia',c:'CRM-SP 000000',g:'linear-gradient(160deg,#cfe3df,#9cc4bc)',p:{skin:'#e9b99a',hair:'#3b2418',style:'long'}},
+ {n:'Dr. Rafael Moura',e:'Clínica geral',c:'CRM-SP 000000',g:'linear-gradient(160deg,#f6d8c2,#e8a87c)',p:{skin:'#8d5a3b',hair:'#1c1310',style:'buzz',beard:true}},
+ {n:'Dra. Lívia Costa',e:'Dermatologia',c:'CRM-SP 000000',g:'linear-gradient(160deg,#e6dccd,#c9b79c)',p:{skin:'#f3cdb3',hair:'#b5652e',style:'bun',glasses:true}},
+ {n:'Tiago Santos',e:'Psicologia',c:'CRP 00/00000',g:'linear-gradient(160deg,#d6e2e0,#8fb0aa)',p:{skin:'#c88f6a',hair:'#2b1d15',style:'curly',coat:false,top:'#1b6b61'}}
+];
+document.getElementById('team').innerHTML=DOCS.map(d=>`<article class="doc rv"><div class="ph" style="--g:${d.g}">${person(d.p)}</div><div><h3>${d.n}</h3><p>${d.e}</p><span class="crm">${d.c}</span></div></article>`).join('');
+document.getElementById('heroDoc').innerHTML=person({skin:'#d9a27f',hair:'#24170f',style:'side',glasses:true});
+const PAT=[{skin:'#f1c6a8',hair:'#6b3b22',style:'long',coat:false,top:'#e8a87c',bg:'#fbe9dc'},{skin:'#a56a46',hair:'#1a1210',style:'short',coat:false,top:'#0f4c45',bg:'#e6efed',beard:true},{skin:'#e0ac8a',hair:'#1f1512',style:'curly',coat:false,top:'#9a7b5f',bg:'#efe6da'}];
+document.querySelectorAll('.qa').forEach(e=>e.innerHTML=person(PAT[e.dataset.q]));
+document.getElementById('heroAvs').innerHTML=PAT.map(person).join('');
 const h=document.querySelector('header');
 addEventListener('scroll',()=>h.classList.toggle('scrolled',scrollY>10),{passive:true});
 const b=document.getElementById('burger'),m=document.getElementById('menu');
@@ -345,6 +417,23 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
 const d=document.querySelector('input[type=date]');d.min=new Date().toISOString().split('T')[0];
 document.getElementById('form').onsubmit=e=>{e.preventDefault();document.getElementById('ok').style.display='block';e.target.reset()};
+
+// ---------- Animações
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,FINE=matchMedia('(pointer:fine)').matches;
+document.querySelectorAll('.split').forEach(h=>{h.innerHTML=h.innerHTML.split(/(<em>.*?<\/em>|\s+)/).filter(t=>t&&t.trim()).map((t,i)=>`<span class="w"><span style="transition-delay:${i*80}ms">${t}</span></span>`).join(' ');requestAnimationFrame(()=>setTimeout(()=>h.classList.add('in'),150))});
+const cnt=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cnt.unobserve(e.target);const b=e.target,n=+b.dataset.n,s=b.dataset.s||'';if(RM)return;const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/1600),v=1-Math.pow(1-k,4);b.textContent=Math.round(n*v)+s;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),{threshold:.6});
+document.querySelectorAll('[data-n]').forEach(b=>cnt.observe(b));
+if(FINE&&!RM){
+ document.querySelectorAll('.btn').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});el.addEventListener('pointerleave',()=>el.style.transform='')});
+ document.querySelectorAll('.card').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));
+}
+const pr=document.getElementById('progress'),hd=document.getElementById('heroDoc'),ab=document.querySelector('.about');
+let ticking=false;
+function onScroll(){ticking=false;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;pr.style.transform=`scaleX(${y/max})`;if(RM)return;
+ hd.style.transform=`translateY(${Math.min(y*.12,80)}px)`;
+ const r=ab.getBoundingClientRect(),k=Math.max(0,Math.min(1,1-(r.top/innerHeight)));ab.style.setProperty('--ci',(6-6*k)+'%');}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+}
 </script>
 </body>
 </html>
