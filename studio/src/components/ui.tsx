@@ -1,0 +1,425 @@
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { ImageIcon, Search, UploadCloud, X } from 'lucide-react';
+import { centsToInput, parseMoney } from '../lib/format';
+import type { Tone } from '../lib/labels';
+import { useStore } from '../lib/store';
+
+/* ---------------- Buttons ---------------- */
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'default' | 'primary' | 'ghost' | 'danger' | 'danger-solid';
+  size?: 'md' | 'sm';
+  icon?: ReactNode;
+  iconOnly?: boolean;
+  loading?: boolean;
+};
+export function Button({ variant = 'default', size = 'md', icon, iconOnly, loading, className = '', children, disabled, ...rest }: BtnProps) {
+  const v = variant === 'danger-solid' ? 'danger solid' : variant === 'default' ? '' : variant;
+  return (
+    <button type="button" className={`btn ${v} ${size === 'sm' ? 'sm' : ''} ${iconOnly ? 'icon' : ''} ${className}`} disabled={disabled || loading} {...rest}>
+      {loading ? <span className="spinner" style={{ width: 13, height: 13 }} /> : icon}
+      {!iconOnly && children}
+    </button>
+  );
+}
+
+/* ---------------- Layout ---------------- */
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <header className="page-head">
+      <div>
+        <h1>{title}</h1>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+      {actions && <div className="actions">{actions}</div>}
+    </header>
+  );
+}
+
+export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
+  return (
+    <div className="stat">
+      <div className="stat-label">
+        {icon}
+        {label}
+      </div>
+      <div className="stat-value">{value}</div>
+      {hint != null && <div className="stat-hint">{hint}</div>}
+    </div>
+  );
+}
+
+export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+  return (
+    <div className="empty">
+      {icon}
+      <strong>{title}</strong>
+      {text && <p>{text}</p>}
+      {action}
+    </div>
+  );
+}
+
+export function Badge({ tone = 'neutral', children, plain }: { tone?: Tone; children: ReactNode; plain?: boolean }) {
+  return (
+    <span className={`badge ${plain ? 'plain' : ''}`} data-tone={tone}>
+      {children}
+    </span>
+  );
+}
+
+export function Loading() {
+  return (
+    <div className="empty">
+      <span className="spinner" />
+    </div>
+  );
+}
+
+/* ---------------- Form fields ---------------- */
+export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {children}
+      {hint && <small>{hint}</small>}
+    </label>
+  );
+}
+
+export function SearchInput({ value, onChange, placeholder = 'Buscar…' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <div className="search">
+      <Search />
+      <input className="input" type="search" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} aria-label={placeholder} />
+    </div>
+  );
+}
+
+export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[] }) {
+  return (
+    <div className="seg" role="group">
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Money input in BRL; value is integer cents (or null when empty). */
+export function MoneyInput({ value, onChange, placeholder = '0,00', allowEmpty }: { value: number | null; onChange: (v: number | null) => void; placeholder?: string; allowEmpty?: boolean }) {
+  const [text, setText] = useState(centsToInput(value));
+  const last = useRef(value);
+  useEffect(() => {
+    if (value !== last.current) {
+      setText(centsToInput(value));
+      last.current = value;
+    }
+  }, [value]);
+  return (
+    <div style={{ position: 'relative' }}>
+      <span className="muted" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', fontSize: 13 }}>
+        R$
+      </span>
+      <input
+        className="input num"
+        style={{ paddingLeft: 34 }}
+        inputMode="decimal"
+        value={text}
+        placeholder={placeholder}
+        onChange={(e) => {
+          setText(e.target.value);
+          const c = e.target.value.trim() === '' ? (allowEmpty ? null : 0) : parseMoney(e.target.value);
+          if (c !== null || allowEmpty) {
+            last.current = c;
+            onChange(c);
+          }
+        }}
+        onBlur={() => setText(centsToInput(value))}
+      />
+    </div>
+  );
+}
+
+/* ---------------- Modal ---------------- */
+export function Modal({ title, onClose, children, footer, size }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'wide' | 'xl' }) {
+  const id = useId();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`modal ${size || ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
+        <div className="modal-head">
+          <h2 id={id}>{title}</h2>
+          <span className="spacer" />
+          <Button variant="ghost" size="sm" iconOnly icon={<X />} onClick={onClose} aria-label="Fechar" />
+        </div>
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** Form modal: Enter submits, shows saving state, closes on success. */
+export function FormModal({
+  title,
+  onClose,
+  onSubmit,
+  children,
+  submitLabel = 'Salvar',
+  size,
+  extraFooter,
+}: {
+  title: string;
+  onClose: () => void;
+  onSubmit: () => Promise<boolean>;
+  children: ReactNode;
+  submitLabel?: string;
+  size?: 'wide' | 'xl';
+  extraFooter?: ReactNode;
+}) {
+  const [saving, setSaving] = useState(false);
+  const submit = async () => {
+    if (saving) return;
+    setSaving(true);
+    const ok = await onSubmit();
+    setSaving(false);
+    if (ok) onClose();
+  };
+  return (
+    <Modal
+      title={title}
+      onClose={onClose}
+      size={size}
+      footer={
+        <>
+          {extraFooter}
+          <span className="spacer" />
+          <Button variant="ghost" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button variant="primary" loading={saving} onClick={submit}>
+            {submitLabel}
+          </Button>
+        </>
+      }
+    >
+      <form
+        className="stack"
+        style={{ gap: 14 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        {children}
+        <button type="submit" hidden />
+      </form>
+    </Modal>
+  );
+}
+
+/* ---------------- Confirm ---------------- */
+let confirmImpl: ((msg: ConfirmOpts) => Promise<boolean>) | null = null;
+interface ConfirmOpts {
+  title: string;
+  text?: string;
+  confirm?: string;
+}
+export function confirmDialog(opts: ConfirmOpts): Promise<boolean> {
+  return confirmImpl ? confirmImpl(opts) : Promise.resolve(window.confirm(opts.title));
+}
+export function ConfirmHost() {
+  const [state, setState] = useState<(ConfirmOpts & { resolve: (v: boolean) => void }) | null>(null);
+  useEffect(() => {
+    confirmImpl = (o) => new Promise((resolve) => setState({ ...o, resolve }));
+    return () => {
+      confirmImpl = null;
+    };
+  }, []);
+  if (!state) return null;
+  const done = (v: boolean) => {
+    state.resolve(v);
+    setState(null);
+  };
+  return (
+    <Modal
+      title={state.title}
+      onClose={() => done(false)}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => done(false)}>
+            Cancelar
+          </Button>
+          <Button variant="danger-solid" onClick={() => done(true)} autoFocus>
+            {state.confirm || 'Excluir'}
+          </Button>
+        </>
+      }
+    >
+      <p style={{ margin: 0, color: 'var(--text-2)' }}>{state.text || 'Esta ação não pode ser desfeita.'}</p>
+    </Modal>
+  );
+}
+
+/* ---------------- Images ---------------- */
+export function useFileUrl(path: string | null | undefined) {
+  const { backend } = useStore();
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setUrl(null);
+    setFailed(false);
+    if (!path) return;
+    backend
+      .fileUrl(path)
+      .then((u) => alive && setUrl(u))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [backend, path]);
+  return { url, failed };
+}
+
+export function Thumb({ path, ratio = '1 / 1', className = '', style, alt = '', fit = 'cover' }: { path: string | null | undefined; ratio?: string; className?: string; style?: React.CSSProperties; alt?: string; fit?: 'cover' | 'contain' }) {
+  const { url, failed } = useFileUrl(path);
+  return (
+    <div className={`thumb ${path && !url && !failed ? 'skeleton' : ''} ${className}`} style={{ aspectRatio: ratio, ...style }}>
+      {url ? (
+        <img src={url} alt={alt} loading="lazy" draggable={false} style={{ objectFit: fit }} />
+      ) : (
+        (!path || failed) && (
+          <div className="ph">
+            <ImageIcon />
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+export function Dropzone({ onFiles, multiple, label = 'Arraste imagens ou clique para enviar', compact }: { onFiles: (files: File[]) => void; multiple?: boolean; label?: string; compact?: boolean }) {
+  const [over, setOver] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div
+      className="dropzone"
+      data-over={over}
+      role="button"
+      tabIndex={0}
+      style={compact ? { padding: 14 } : undefined}
+      onClick={() => input.current?.click()}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const files = [...e.dataTransfer.files];
+        if (files.length) onFiles(multiple ? files : files.slice(0, 1));
+      }}
+    >
+      <UploadCloud />
+      <div style={{ fontSize: 13 }}>{label}</div>
+      <div className="faint" style={{ fontSize: 12 }}>
+        JPG, PNG, WEBP ou GIF · até 25 MB
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple={multiple}
+        hidden
+        onChange={(e) => {
+          const files = [...(e.target.files || [])];
+          e.target.value = '';
+          if (files.length) onFiles(files);
+        }}
+      />
+    </div>
+  );
+}
+
+/* ---------------- Date range ---------------- */
+import type { DateRange } from '../lib/format';
+import { addDays, isoDate } from '../lib/format';
+
+export type RangePreset = 'all' | 'month' | '30d' | 'year' | 'custom';
+export function presetRange(p: RangePreset): DateRange {
+  const now = new Date();
+  if (p === 'month') return { from: isoDate(new Date(now.getFullYear(), now.getMonth(), 1)), to: isoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+  if (p === '30d') return { from: isoDate(addDays(now, -29)), to: isoDate(now) };
+  if (p === 'year') return { from: `${now.getFullYear()}-01-01`, to: `${now.getFullYear()}-12-31` };
+  return { from: null, to: null };
+}
+export function useDateRange(initial: RangePreset = 'all') {
+  const [preset, setPreset] = useState<RangePreset>(initial);
+  const [range, setRange] = useState<DateRange>(presetRange(initial));
+  return {
+    preset,
+    range,
+    setPreset: (p: RangePreset) => {
+      setPreset(p);
+      if (p !== 'custom') setRange(presetRange(p));
+    },
+    setRange: (r: DateRange) => {
+      setPreset('custom');
+      setRange(r);
+    },
+  };
+}
+export function DateRangeFilter({ ctl }: { ctl: ReturnType<typeof useDateRange> }) {
+  return (
+    <div className="row wrap">
+      <Segmented
+        value={ctl.preset}
+        onChange={ctl.setPreset}
+        options={[
+          { value: 'all', label: 'Tudo' },
+          { value: 'month', label: 'Este mês' },
+          { value: '30d', label: '30 dias' },
+          { value: 'year', label: 'Este ano' },
+          { value: 'custom', label: 'Período' },
+        ]}
+      />
+      {ctl.preset === 'custom' && (
+        <div className="row">
+          <input className="input" type="date" style={{ height: 34, width: 150 }} value={ctl.range.from || ''} onChange={(e) => ctl.setRange({ ...ctl.range, from: e.target.value || null })} aria-label="De" />
+          <span className="faint">–</span>
+          <input className="input" type="date" style={{ height: 34, width: 150 }} value={ctl.range.to || ''} onChange={(e) => ctl.setRange({ ...ctl.range, to: e.target.value || null })} aria-label="Até" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Copy ---------------- */
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}

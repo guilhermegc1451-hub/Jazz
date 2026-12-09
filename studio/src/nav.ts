@@ -1,0 +1,54 @@
+import {
+  BarChart3, Building2, Briefcase, CalendarDays, CircleDollarSign, Clapperboard, FolderKanban, Globe, History, Images,
+  LayoutGrid, LayoutDashboard, Lightbulb, ListChecks, Receipt, Tags, Users, type LucideIcon,
+} from 'lucide-react';
+import type { WorkspaceId } from './lib/types';
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  mobile?: boolean;
+}
+export interface WorkspaceDef {
+  id: WorkspaceId;
+  name: string;
+  subtitle: string;
+  icon: LucideIcon;
+  nav: NavItem[];
+}
+
+export const WORKSPACES: Record<WorkspaceId, WorkspaceDef> = {
+  madeireira: {
+    id: 'madeireira',
+    name: 'Madeireira Ideal',
+    subtitle: 'Gestão de marketing',
+    icon: Building2,
+    nav: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+      { id: 'publicacoes', label: 'Publicações', icon: ListChecks, mobile: true },
+      { id: 'instagram', label: 'Instagram Preview', icon: LayoutGrid, mobile: true },
+      { id: 'stories', label: 'Stories', icon: Clapperboard },
+      { id: 'calendario', label: 'Calendário', icon: CalendarDays, mobile: true },
+      { id: 'midia', label: 'Biblioteca de Mídia', icon: Images },
+      { id: 'planejamento', label: 'Planejamento', icon: Lightbulb },
+      { id: 'relatorios', label: 'Relatórios', icon: BarChart3 },
+    ],
+  },
+  personal: {
+    id: 'personal',
+    name: 'Pessoal',
+    subtitle: 'Jazzbit · Negócio de sites',
+    icon: Briefcase,
+    nav: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+      { id: 'vendas', label: 'Vendas', icon: Receipt, mobile: true },
+      { id: 'clientes', label: 'Clientes', icon: Users, mobile: true },
+      { id: 'sites', label: 'Meus Sites', icon: Globe },
+      { id: 'precos', label: 'Tabela de Preços', icon: Tags },
+      { id: 'projetos', label: 'Projetos', icon: FolderKanban, mobile: true },
+      { id: 'financeiro', label: 'Financeiro', icon: CircleDollarSign },
+      { id: 'historico', label: 'Histórico', icon: History },
+    ],
+  },
+};

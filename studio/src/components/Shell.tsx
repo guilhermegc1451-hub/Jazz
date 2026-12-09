@@ -1,0 +1,208 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Bell, Check, ChevronsUpDown, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
+import { WORKSPACES } from '../nav';
+import { href, navigate } from '../lib/router';
+import { useRoute } from '../lib/route-context';
+import type { WorkspaceId } from '../lib/types';
+import { useStore } from '../lib/store';
+import { CommandPalette } from './CommandPalette';
+import { useNotifications } from './notifications';
+
+export function Shell({ children }: { children: ReactNode }) {
+  const route = useRoute();
+  const ws = WORKSPACES[route.ws];
+  const [drawer, setDrawer] = useState(false);
+  const [palette, setPalette] = useState(false);
+
+  useEffect(() => setDrawer(false), [route.ws, route.page]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPalette((p) => !p);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const current = ws.nav.find((n) => n.id === route.page);
+  const mobileItems = ws.nav.filter((n) => n.mobile).slice(0, 4);
+
+  return (
+    <div className="shell" data-ws={route.ws}>
+      <aside className="sidebar" data-open={drawer} aria-label="Navegação principal">
+        <div className="brand">
+          <span className="brand-mark">IS</span>IDEAL STUDIO
+        </div>
+        <WorkspaceSwitcher current={route.ws} />
+        <div className="nav-label">{route.ws === 'madeireira' ? 'Marketing' : 'Negócio'}</div>
+        <nav className="stack" style={{ gap: 2 }}>
+          {ws.nav.map((n) => (
+            <a key={n.id} className="nav-item" href={href(route.ws, n.id)} aria-current={route.page === n.id ? 'page' : undefined}>
+              <n.icon />
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <a className="nav-item" href={href(route.ws, 'configuracoes')} aria-current={route.page === 'configuracoes' ? 'page' : undefined}>
+            <Settings />
+            Configurações
+          </a>
+          <StorageBadge />
+        </div>
+      </aside>
+      {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
+
+      <div className="main">
+        <header className="topbar">
+          <button className="btn ghost icon mobile-only" onClick={() => setDrawer(true)} aria-label="Abrir menu">
+            <Menu />
+          </button>
+          <button className="search-trigger" onClick={() => setPalette(true)}>
+            <Search size={15} />
+            <span className="truncate">Buscar em {ws.name}…</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <span className="spacer" />
+          <span className="muted truncate desktop-only" style={{ fontSize: 12.5 }}>
+            {current?.label}
+          </span>
+          <NotificationsButton />
+        </header>
+        <main className="content fade" key={`${route.ws}/${route.page}`}>
+          {children}
+        </main>
+      </div>
+
+      <nav className="mobile-nav" aria-label="Navegação rápida">
+        {mobileItems.map((n) => (
+          <a key={n.id} href={href(route.ws, n.id)} aria-current={route.page === n.id ? 'page' : undefined}>
+            <n.icon />
+            {n.label.split(' ')[0]}
+          </a>
+        ))}
+        <button onClick={() => setDrawer(true)}>
+          <MoreHorizontal />
+          Mais
+        </button>
+      </nav>
+      {palette && <CommandPalette onClose={() => setPalette(false)} />}
+    </div>
+  );
+}
+
+function StorageBadge() {
+  const { backend } = useStore();
+  return (
+    <div className="faint" style={{ fontSize: 11.5, padding: '6px 10px' }}>
+      {backend.kind === 'supabase' ? 'Sincronizado com Supabase' : 'Dados salvos neste navegador'}
+    </div>
+  );
+}
+
+function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const ws = WORKSPACES[current];
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className="ws-switch" ref={ref}>
+      <button className="ws-trigger" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
+        <span className="ws-icon">
+          <ws.icon />
+        </span>
+        <span style={{ minWidth: 0, flex: 1 }}>
+          <div className="ws-name truncate">{ws.name}</div>
+          <div className="ws-sub truncate">{ws.subtitle}</div>
+        </span>
+        <ChevronsUpDown size={15} className="muted" />
+      </button>
+      {open && (
+        <div className="ws-menu" role="menu">
+          {Object.values(WORKSPACES).map((w) => (
+            <button
+              key={w.id}
+              className="ws-option"
+              data-ws={w.id}
+              role="menuitemradio"
+              aria-checked={w.id === current}
+              onClick={() => {
+                setOpen(false);
+                if (w.id !== current) navigate(w.id, 'dashboard');
+              }}
+            >
+              <span className="ws-icon">
+                <w.icon />
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <div className="ws-name">{w.name}</div>
+                <div className="ws-sub">{w.subtitle}</div>
+              </span>
+              {w.id === current && <Check size={15} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NotificationsButton() {
+  const { items, unseen, markSeen } = useNotifications();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+  const sorted = useMemo(() => [...items].sort((a, b) => a.rank - b.rank), [items]);
+  return (
+    <div style={{ position: 'relative' }} ref={ref}>
+      <button className="btn ghost icon" aria-label={`Notificações${unseen ? ` (${unseen} novas)` : ''}`} onClick={() => setOpen((o) => !o)} style={{ position: 'relative' }}>
+        <Bell />
+        {unseen > 0 && <span style={{ position: 'absolute', top: 7, right: 8, width: 7, height: 7, borderRadius: 4, background: 'var(--accent)', boxShadow: '0 0 0 2px var(--bg)' }} />}
+      </button>
+      {open && (
+        <div className="popover" role="dialog" aria-label="Notificações">
+          <div className="row" style={{ padding: '12px 14px', borderBottom: '1px solid var(--border)' }}>
+            <strong style={{ fontSize: 13 }}>Notificações</strong>
+            <span className="spacer" />
+            {unseen > 0 && (
+              <button className="btn ghost sm" onClick={markSeen}>
+                Marcar como vistas
+              </button>
+            )}
+          </div>
+          <div style={{ maxHeight: 380, overflowY: 'auto', padding: 6 }}>
+            {sorted.length === 0 && <div className="empty" style={{ padding: 28 }}>Nada pendente por aqui.</div>}
+            {sorted.map((n) => (
+              <a key={n.id} href={n.href} onClick={() => setOpen(false)} className="palette-item" style={{ alignItems: 'flex-start' }}>
+                <span style={{ width: 7, height: 7, borderRadius: 4, marginTop: 7, flexShrink: 0, background: n.tone === 'bad' ? 'var(--bad)' : n.tone === 'warn' ? 'var(--warn)' : 'var(--accent)', opacity: n.seen ? 0.3 : 1 }} />
+                <span style={{ minWidth: 0 }}>
+                  <div style={{ color: 'var(--text)', fontSize: 13 }}>{n.title}</div>
+                  <div className="muted" style={{ fontSize: 12 }}>
+                    {n.text}
+                  </div>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
