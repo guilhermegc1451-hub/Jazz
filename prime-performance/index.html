@@ -29,6 +29,8 @@
 
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
 <header class="header" id="topo">
   <div class="container header__inner">
     <a href="#topo" class="logo" aria-label="Prime Performance — início">
@@ -42,9 +44,10 @@
     <nav class="nav" id="nav" aria-label="Principal">
       <a href="#sobre">Sobre</a>
       <a href="#modalidades">Modalidades</a>
+      <a href="#aulas">Aulas</a>
       <a href="#estrutura">Estrutura</a>
       <a href="#planos">Planos</a>
-      <a href="#horarios">Horários</a>
+      <a href="#imc">IMC</a>
       <a href="#contato">Contato</a>
       <a href="#contato" class="btn btn--primary nav__cta">Aula experimental</a>
     </nav>
@@ -66,7 +69,7 @@
     </div>
     <div class="container hero__content">
       <p class="eyebrow reveal">Academia · Musculação · Treinamento físico</p>
-      <h1 class="hero__title reveal">Mais que uma academia,<br><span class="accent">é o seu melhor momento.</span></h1>
+      <h1 class="hero__title" data-split>Mais que uma academia,<br><span class="accent">é o seu melhor momento.</span></h1>
       <p class="hero__lead reveal">Estrutura premium, método baseado em dados e profissionais que acompanham cada repetição. Aqui, o treino é sério — e o resultado aparece.</p>
       <div class="hero__actions reveal">
         <a href="#contato" class="btn btn--primary btn--lg">Agendar aula experimental
@@ -184,6 +187,27 @@
     </div>
   </section>
 
+
+  <!-- GRADE DE AULAS -->
+  <section class="section classes" id="aulas">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow reveal">Grade de aulas</p>
+        <h2 class="title reveal">Aulas coletivas para <span class="accent">todos os ritmos</span>.</h2>
+        <p class="section__lead reveal">Inclusas nos planos Prime e Elite. Vagas limitadas por turma — reserve pelo app até 2h antes.</p>
+      </div>
+      <div class="tabs reveal" role="tablist" aria-label="Dia da semana">
+        <span class="tabs__pill" aria-hidden="true"></span>
+      </div>
+      <div class="schedule" id="schedule" role="tabpanel" aria-live="polite"></div>
+      <div class="legend reveal" aria-label="Legenda de intensidade">
+        <span><i class="lvl lvl--1"></i>Leve</span>
+        <span><i class="lvl lvl--2"></i>Moderada</span>
+        <span><i class="lvl lvl--3"></i>Intensa</span>
+      </div>
+    </div>
+  </section>
+
   <!-- ESTRUTURA -->
   <section class="section structure" id="estrutura">
     <div class="container structure__grid">
@@ -204,6 +228,54 @@
         <figure class="reveal-clip"><img src="assets/halteres.jpg" alt="Fileira de halteres emborrachados em suporte" loading="lazy"></figure>
         <figure class="reveal-clip"><img src="assets/estrutura.jpg" alt="Visão geral do salão de musculação" loading="lazy"></figure>
       </div>
+    </div>
+  </section>
+
+
+  <!-- SERVICOS -->
+  <section class="section services" id="servicos">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow reveal">Serviços Prime</p>
+        <h2 class="title reveal">Muito além do <span class="accent">treino</span>.</h2>
+        <p class="section__lead reveal">Uma equipe multidisciplinar para cuidar de cada detalhe da sua evolução — dentro e fora do salão.</p>
+      </div>
+      <div class="services__grid">
+        <article class="service reveal">
+          <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <h3>Avaliação física completa</h3>
+          <p>Bioimpedância, perimetria, testes de força e de mobilidade. Seus números viram metas claras.</p>
+          <span class="service__tag">Inclusa em todos os planos</span>
+        </article>
+        <article class="service reveal">
+          <svg viewBox="0 0 24 24"><path d="M12 3c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 2-7 6-10z"/><path d="M12 13v5"/></svg>
+          <h3>Nutrição esportiva</h3>
+          <p>Plano alimentar alinhado ao seu treino, com acompanhamento e ajustes a cada reavaliação.</p>
+          <span class="service__tag">Plano Elite ou avulso</span>
+        </article>
+        <article class="service reveal">
+          <svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 7v5l3 2"/></svg>
+          <h3>Recovery &amp; fisioterapia</h3>
+          <p>Liberação miofascial, botas de compressão e fisioterapia esportiva para treinar sem dor.</p>
+          <span class="service__tag">Agendamento no app</span>
+        </article>
+        <article class="service reveal">
+          <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
+          <h3>App Prime</h3>
+          <p>Treino do dia, cargas registradas, gráficos de evolução e reserva de aulas na palma da mão.</p>
+          <span class="service__tag">Para todos os alunos</span>
+        </article>
+      </div>
+      <ul class="amenities">
+        <li class="reveal">Estacionamento</li>
+        <li class="reveal">Wi-Fi rápido</li>
+        <li class="reveal">Vestiário com secador</li>
+        <li class="reveal">Armários inteligentes</li>
+        <li class="reveal">Bebedouros filtrados</li>
+        <li class="reveal">Climatização total</li>
+        <li class="reveal">Loja de suplementos</li>
+        <li class="reveal">Acessibilidade</li>
+      </ul>
     </div>
   </section>
 
@@ -264,6 +336,43 @@
         </article>
       </div>
       <p class="plans__note">Valores ilustrativos. Sem taxa de matrícula na aula experimental.</p>
+    </div>
+  </section>
+
+
+  <!-- IMC -->
+  <section class="section bmi" id="imc">
+    <div class="container bmi__grid">
+      <div>
+        <p class="eyebrow reveal">Calculadora</p>
+        <h2 class="title reveal">Descubra o seu <span class="accent">ponto de partida</span>.</h2>
+        <p class="reveal">Calcule seu IMC e veja estimativas de água e proteína para quem treina. É um primeiro passo — na avaliação física medimos composição corporal de verdade.</p>
+        <form class="bmi__form reveal" id="bmiForm">
+          <div class="field">
+            <label for="peso">Peso (kg)</label>
+            <input id="peso" type="number" inputmode="decimal" min="30" max="300" step="0.1" value="78">
+          </div>
+          <div class="field">
+            <label for="altura">Altura (cm)</label>
+            <input id="altura" type="number" inputmode="numeric" min="120" max="230" step="1" value="178">
+          </div>
+        </form>
+      </div>
+      <div class="bmi__card reveal" aria-live="polite">
+        <p class="bmi__label">Seu IMC</p>
+        <p class="bmi__value"><span id="bmiValue">24,6</span></p>
+        <p class="bmi__class" id="bmiClass">Peso adequado</p>
+        <div class="gauge" aria-hidden="true">
+          <div class="gauge__track"><i></i><i></i><i></i><i></i></div>
+          <div class="gauge__pos" id="bmiPos"><span></span></div>
+          <div class="gauge__ticks"><span>18,5</span><span>25</span><span>30</span></div>
+        </div>
+        <dl class="bmi__extra">
+          <div><dt>Água por dia</dt><dd id="bmiWater">2,7 L</dd></div>
+          <div><dt>Proteína por dia</dt><dd id="bmiProt">125–170 g</dd></div>
+        </dl>
+        <p class="bmi__note">Estimativas gerais (35 ml/kg de água; 1,6–2,2 g/kg de proteína). Não substituem orientação profissional.</p>
+      </div>
     </div>
   </section>
 
@@ -334,6 +443,22 @@
         <details class="reveal">
           <summary>Vocês têm estacionamento?</summary>
           <p>Sim, alunos contam com estacionamento próprio durante o horário de treino.</p>
+        </details>
+        <details class="reveal">
+          <summary>Qual a idade mínima para treinar?</summary>
+          <p>A partir de 14 anos, com autorização dos responsáveis e acompanhamento da equipe técnica.</p>
+        </details>
+        <details class="reveal">
+          <summary>Preciso fazer exame médico?</summary>
+          <p>Pedimos o preenchimento do questionário de prontidão para atividade física (PAR-Q). Se alguma resposta indicar risco, solicitamos liberação médica antes de começar.</p>
+        </details>
+        <details class="reveal">
+          <summary>Posso trancar o plano?</summary>
+          <p>Sim. Planos anuais podem ser trancados por até 30 dias por ano, em casos como viagem ou recuperação de lesão.</p>
+        </details>
+        <details class="reveal">
+          <summary>Tem personal trainer incluso?</summary>
+          <p>Todos os alunos têm orientação dos professores no salão. Sessões individuais de personal estão inclusas no plano Elite (4 por mês) ou podem ser contratadas à parte.</p>
         </details>
       </div>
     </div>
