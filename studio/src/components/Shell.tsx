@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
 import { ROLE_LABEL } from '../lib/auth';
 import { useAccess } from '../lib/user-context';
-import { WORKSPACES } from '../nav';
+import { WORKSPACES, type NavItem } from '../nav';
 import { href, navigate } from '../lib/router';
 import { useRoute } from '../lib/route-context';
 import type { WorkspaceId } from '../lib/types';
@@ -37,6 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const current = ws.nav.find((n) => n.id === route.page);
   const mobileItems = ws.nav.filter((n) => n.mobile).slice(0, 4);
+  const mobileIdx = mobileItems.findIndex((n) => n.id === route.page);
 
   return (
     <div className="shell" data-ws={route.ws}>
@@ -46,14 +47,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <WorkspaceSwitcher current={route.ws} />
         <div className="nav-label">{route.ws === 'madeireira' ? 'Marketing' : 'Negócio'}</div>
-        <nav className="stack" style={{ gap: 2 }}>
-          {ws.nav.map((n) => (
-            <a key={n.id} className="nav-item" href={href(route.ws, n.id)} aria-current={route.page === n.id ? 'page' : undefined}>
-              <n.icon />
-              {n.label}
-            </a>
-          ))}
-        </nav>
+        <SideNav key={route.ws} items={ws.nav} wsId={route.ws} page={route.page} />
         <div className="sidebar-foot">
           <a className="nav-item" href={href(route.ws, 'configuracoes')} aria-current={route.page === 'configuracoes' ? 'page' : undefined}>
             <Settings />
@@ -87,6 +81,11 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       <nav className="mobile-nav" aria-label="Navegação rápida">
+        <span
+          className="mobile-nav-dot"
+          aria-hidden
+          style={{ transform: `translateX(${Math.max(mobileIdx, 0) * 100}%)`, opacity: mobileIdx < 0 ? 0 : 1 }}
+        />
         {mobileItems.map((n) => (
           <a key={n.id} href={href(route.ws, n.id)} aria-current={route.page === n.id ? 'page' : undefined}>
             <n.icon />
@@ -100,6 +99,48 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
     </div>
+  );
+}
+
+/** Row pitch of the sidebar list: .nav-item height (34px) + the list gap (2px). */
+const NAV_PITCH = 36;
+/** Decelerating stagger: early rows leave quickly, the tail bunches up (caps near 130ms). */
+const navDelay = (i: number) => Math.round(130 * (1 - 0.78 ** i));
+
+/**
+ * Sidebar list with one shared "active" pill. The pill is a single element that
+ * slides between rows with transform, so moving from Vendas to Clientes reads as
+ * one motion instead of one row fading out and another fading in. The list is
+ * keyed by workspace, so switching workspace replays the staggered entrance.
+ */
+function SideNav({ items, wsId, page }: { items: NavItem[]; wsId: WorkspaceId; page: string }) {
+  const idx = items.findIndex((n) => n.id === page);
+  const last = useRef(Math.max(idx, 0));
+  if (idx >= 0) last.current = idx;
+  return (
+    <nav className="nav-rail" aria-label="Seções">
+      <span
+        className="nav-pill"
+        aria-hidden
+        style={{
+          transform: `translateY(${last.current * NAV_PITCH}px)`,
+          opacity: idx < 0 ? 0 : 1,
+          animationDelay: `${navDelay(Math.max(idx, 0))}ms`,
+        }}
+      />
+      {items.map((n, i) => (
+        <a
+          key={n.id}
+          className="nav-item"
+          href={href(wsId, n.id)}
+          aria-current={page === n.id ? 'page' : undefined}
+          style={{ animationDelay: `${navDelay(i)}ms` }}
+        >
+          <n.icon />
+          {n.label}
+        </a>
+      ))}
+    </nav>
   );
 }
 

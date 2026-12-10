@@ -5,9 +5,11 @@ import { Button, confirmDialog, copyText, Empty, Field, FormModal, MoneyInput, P
 import { matches, money } from '../../lib/format';
 import { useOpenParam } from '../../lib/hooks';
 import { attempt, useStore } from '../../lib/store';
+import { SiteImportButton } from './SiteImport';
 import { PRICING_CATEGORIES, type NewRow, type PricingEntry, type PricingExtra } from '../../lib/types';
 
 function entryText(e: PricingEntry) {
+  if (e.price === 0 && e.promo_price == null) return `${e.service}: a definir`;
   const parts = [`${e.service}: ${money(e.promo_price ?? e.price)}`];
   if (e.promo_price != null) parts[0] += ` (de ${money(e.price)})`;
   if (e.maintenance_fee) parts.push(`Manutenção: ${money(e.maintenance_fee)}/mês`);
@@ -35,9 +37,12 @@ export function Pricing() {
         title="Tabela de Preços"
         subtitle="Sua referência de valores para orçamentos."
         actions={
-          <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>
-            Novo preço
-          </Button>
+          <>
+            <SiteImportButton />
+            <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>
+              Novo preço
+            </Button>
+          </>
         }
       />
       <div className="toolbar">
@@ -48,7 +53,7 @@ export function Pricing() {
       </div>
       {data.pricing_entries.length === 0 ? (
         <div className="card">
-          <Empty icon={<Tags />} title="Nenhum preço cadastrado" text="Monte sua tabela por categoria: landing pages, sites institucionais, lojas, manutenção e adicionais." action={<Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>Novo preço</Button>} />
+          <Empty icon={<Tags />} title="Nenhum preço cadastrado" text="Monte sua tabela por categoria: landing pages, sites institucionais, lojas, manutenção e adicionais." action={<div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center' }}><SiteImportButton variant="primary" /><Button icon={<Plus />} onClick={() => setForm({})}>Novo preço</Button></div>} />
         </div>
       ) : (
         <div className="stack" style={{ gap: 20 }}>
@@ -88,7 +93,7 @@ export function Pricing() {
                                 <div style={{ fontWeight: 500 }}>{e.service}</div>
                                 {e.description && <div className="faint truncate" style={{ fontSize: 12, maxWidth: 360 }}>{e.description}</div>}
                               </td>
-                              <td className="right num" style={{ textDecoration: e.promo_price != null ? 'line-through' : undefined, color: e.promo_price != null ? 'var(--faint)' : undefined }}>{money(e.price)}</td>
+                              <td className="right num" style={{ textDecoration: e.promo_price != null ? 'line-through' : undefined, color: e.promo_price != null ? 'var(--faint)' : undefined }}>{e.price === 0 && e.promo_price == null ? <span style={{ color: 'var(--warn)' }}>A definir</span> : money(e.price)}</td>
                               <td className="right num">{e.promo_price != null ? money(e.promo_price) : '—'}</td>
                               <td className="right num">{e.maintenance_fee ? money(e.maintenance_fee) : '—'}</td>
                               <td style={{ fontSize: 12.5 }} className="muted">{e.extras.length ? e.extras.map((x) => `${x.label} ${money(x.value)}`).join(' · ') : '—'}</td>

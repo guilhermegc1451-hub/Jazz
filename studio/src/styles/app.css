@@ -5,6 +5,7 @@
   --radius-lg: 12px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --sidebar-w: 248px;
   --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -182,18 +183,18 @@ img { display: block; max-width: 100%; }
 .content { padding: 28px; max-width: 1360px; width: 100%; margin: 0 auto; }
 /* Page entrance: the page's blocks rise in, 35ms apart. transform + opacity only,
    CSS-driven so it stays smooth while the page is fetching data. */
-.content.fade > * { animation: riseIn 240ms var(--ease-out) both; }
+.content.fade > * { animation: riseIn 240ms var(--ease-out) backwards; }
 .content.fade > :nth-child(2) { animation-delay: 35ms; }
 .content.fade > :nth-child(3) { animation-delay: 70ms; }
 .content.fade > :nth-child(4) { animation-delay: 105ms; }
 .content.fade > :nth-child(n + 5) { animation-delay: 140ms; }
-.content.fade .dash-grid > * { animation: riseIn 260ms var(--ease-out) both; animation-delay: 110ms; }
+.content.fade .dash-grid > * { animation: riseIn 260ms var(--ease-out) backwards; animation-delay: 110ms; }
 .content.fade .dash-grid > :nth-child(2) { animation-delay: 150ms; }
 @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } }
 @keyframes popIn { from { opacity: 0; transform: scale(0.86); } }
 @media (prefers-reduced-motion: reduce) {
-  .content.fade > *, .content.fade .dash-grid > * { animation: fadeOnly 120ms ease both; animation-delay: 0ms; }
+  .content.fade > *, .content.fade .dash-grid > * { animation: fadeOnly 120ms ease backwards; animation-delay: 0ms; }
 }
 
 .mobile-bar { display: none; }
@@ -223,11 +224,11 @@ img { display: block; max-width: 100%; }
 
 /* ============ Page ============ */
 .page-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-.page-logo { flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; align-self: center; animation: popIn 320ms var(--ease-out) both; }
+.page-logo { flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; align-self: center; animation: popIn 320ms var(--ease-out) backwards; }
 .page-logo img { width: 100%; height: 100%; object-fit: contain; }
 :root:not([data-theme='personal']) .page-logo { border-radius: 50%; box-shadow: 0 0 0 1px var(--border), 0 6px 18px rgba(73, 51, 38, 0.18); }
 :root[data-theme='personal'] .page-logo { background: #000; border: 1px solid var(--border-strong); padding: 10px; }
-@media (prefers-reduced-motion: reduce) { .page-logo { animation: fadeOnly 120ms ease both; } }
+@media (prefers-reduced-motion: reduce) { .page-logo { animation: fadeOnly 120ms ease backwards; } }
 .page-head h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .page-head p { margin: 4px 0 0; color: var(--muted); }
 .page-head .actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -552,12 +553,64 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .nav-item[aria-current='page'] svg { animation: popIn 220ms var(--ease-out); }
 .mobile-nav a, .mobile-nav button { transition: transform 140ms var(--ease-out), color 120ms ease; }
 .mobile-nav a:active, .mobile-nav button:active { transform: scale(0.92); }
-.card.auth, .auth-card { animation: modalIn 260ms var(--ease-out) both; }
+.card.auth, .auth-card { animation: modalIn 260ms var(--ease-out) backwards; }
 
 /* Workspace switch: one quick crossfade of the page snapshot while the palette swaps */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
 
+/* ---- Sidebar list ----
+   One pill slides behind the active row (transform only, 250ms ease-in-out: it is
+   moving on screen). Rows enter with a decelerating stagger when the list mounts
+   (app open / workspace switch) — never on ordinary page changes. */
+.nav-rail { position: relative; display: flex; flex-direction: column; gap: 2px; isolation: isolate; }
+.nav-pill {
+  position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: -1; pointer-events: none;
+  border-radius: var(--radius-sm); background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px rgba(var(--tint), 0.06);
+  transition: transform 250ms var(--ease-in-out), opacity 150ms ease;
+  animation: fadeOnly 220ms var(--ease-out) backwards;
+}
+.nav-pill::before {
+  content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+.nav-rail .nav-item[aria-current='page'] { background: transparent; }
+.nav-rail .nav-item { animation: navIn 240ms var(--ease-out) backwards; }
+@keyframes navIn { from { opacity: 0; transform: translateX(-8px); } }
+/* Icons answer the pointer: a small nudge toward the label */
+.nav-item svg { transition: color 120ms ease, transform 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover svg { transform: translateX(2px); }
+  .nav-item[aria-current='page']:hover svg { transform: none; }
+}
+/* Mobile tab bar: a short accent line rides above the active tab */
+.mobile-nav-dot {
+  position: absolute; top: -1px; left: 0; width: 20%; height: 2px; pointer-events: none;
+  display: flex; justify-content: center;
+  transition: transform 250ms var(--ease-in-out), opacity 150ms ease;
+}
+.mobile-nav-dot::before { content: ''; width: 28px; height: 2px; border-radius: 0 0 2px 2px; background: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) {
+  .nav-rail .nav-item, .nav-pill { animation: none; }
+  .nav-pill, .mobile-nav-dot { transition: opacity 150ms ease; }
+  .nav-item:hover svg { transform: none; }
   .nav-item[aria-current='page'] svg, .card.auth, .auth-card { animation: none; }
   .product-card:hover, .project-card:hover { transform: none; }
 }
+
+/* ============ Importar do site ============ */
+.import-source { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.import-source > svg { width: 20px; height: 20px; color: var(--accent); flex-shrink: 0; }
+.import-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: opacity 120ms ease, border-color 120ms ease; }
+.import-row input { margin-top: 3px; flex-shrink: 0; }
+.import-row[data-off='true'] { opacity: 0.55; }
+@media (hover: hover) and (pointer: fine) { .import-row:hover { border-color: var(--border-strong); } }
+.import-thumb { width: 72px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; background: var(--surface-3); flex-shrink: 0; }
+.modal-body .import-row { animation: riseIn 220ms var(--ease-out) backwards; }
+.modal-body .import-row:nth-child(3) { animation-delay: 30ms; }
+.modal-body .import-row:nth-child(4) { animation-delay: 55ms; }
+.modal-body .import-row:nth-child(5) { animation-delay: 75ms; }
+.modal-body .import-row:nth-child(n + 6) { animation-delay: 90ms; }
+@media (max-width: 560px) { .import-source { flex-wrap: wrap; } .import-source .btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .modal-body .import-row { animation: fadeOnly 120ms ease backwards; } }

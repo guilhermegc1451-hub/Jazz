@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ImageIcon, Search, UploadCloud, X } from 'lucide-react';
 import { centsToInput, parseMoney } from '../lib/format';
 import type { Tone } from '../lib/labels';
@@ -156,7 +157,9 @@ export function Modal({ title, onClose, children, footer, size }: { title: React
       document.body.style.overflow = prev;
     };
   }, [onClose]);
-  return (
+  // Portaled to <body>: a modal opened from inside an animated/transformed block
+  // would otherwise be positioned and clipped relative to that block.
+  return createPortal(
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${size || ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
         <div className="modal-head">
@@ -167,7 +170,8 @@ export function Modal({ title, onClose, children, footer, size }: { title: React
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

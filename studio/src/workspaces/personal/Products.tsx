@@ -7,6 +7,7 @@ import { readImageMeta } from '../../lib/image';
 import { attempt, useStore } from '../../lib/store';
 import type { NewRow, WebsiteProduct } from '../../lib/types';
 import { toast } from 'sonner';
+import { SiteImportButton } from './SiteImport';
 
 /** Names only — prices start empty and must be set by the user. */
 const STARTER_NAMES: [string, string][] = [
@@ -49,9 +50,12 @@ export function Products() {
         title="Meus Sites"
         subtitle="Catálogo dos sites e serviços que você cria e vende."
         actions={
-          <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>
-            Novo site
-          </Button>
+          <>
+            <SiteImportButton />
+            <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>
+              Novo site
+            </Button>
+          </>
         }
       />
       <div className="toolbar">
@@ -70,7 +74,8 @@ export function Products() {
             title="Seu catálogo está vazio"
             text="Cadastre os tipos de site que você vende. Você pode começar com os modelos básicos e definir seus próprios preços."
             action={
-              <div className="row">
+              <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+                <SiteImportButton variant="primary" />
                 <Button
                   onClick={() =>
                     attempt(async () => {
@@ -82,7 +87,7 @@ export function Products() {
                 >
                   Criar modelos básicos
                 </Button>
-                <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>
+                <Button icon={<Plus />} onClick={() => setForm({})}>
                   Novo site
                 </Button>
               </div>
