@@ -198,7 +198,8 @@ export class SupabaseBackend implements Backend {
   async upload(ws: WorkspaceId, file: Blob, filename: string) {
     const ext = (filename.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
     const path = `${this.uuid(ws)}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await this.client.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+    // raw bytes instead of a Blob: the SDK would wrap a Blob in FormData, which some embedded viewers can't forward
+    const { error } = await this.client.storage.from(BUCKET).upload(path, await file.arrayBuffer(), { contentType: file.type || 'application/octet-stream', upsert: false });
     if (error) throw new BackendError(`Falha no upload: ${error.message}`);
     return path;
   }
@@ -221,8 +222,36 @@ export class SupabaseBackend implements Backend {
   }
 }
 
+/**
+ * fetch that only hands plain, cloneable values to the browser. Some places that
+ * show HTML files (app previews, embedded viewers) replace window.fetch with a
+ * version that forwards requests through postMessage, which cannot copy Headers,
+ * AbortSignal or FormData ("DataCloneError").
+ */
+export const portableFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (!init) return globalThis.fetch(url);
+  const headers: Record<string, string> = {};
+  new Headers(init.headers).forEach((v, k) => (headers[k] = v));
+  const clean: RequestInit = { ...init, headers };
+  try {
+    return await globalThis.fetch(url, clean);
+  } catch (e) {
+    if ((e as Error)?.name !== 'DataCloneError') throw e;
+    // drop what still can't be cloned and try once more
+    const { signal: _signal, ...rest } = clean;
+    let body = rest.body;
+    if (body instanceof FormData) {
+      const file = [...body.values()].find((v): v is File => typeof v !== 'string');
+      body = file ? await file.arrayBuffer() : null;
+    } else if (body instanceof Blob) body = await body.arrayBuffer();
+    else if (body instanceof ReadableStream) body = await new Response(body).arrayBuffer();
+    return globalThis.fetch(url, { ...rest, body });
+  }
+};
+
 export function makeSupabaseClient() {
   const cfg = supabaseConfig();
   if (!cfg) return null;
-  return createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true } });
+  return createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: portableFetch } });
 }

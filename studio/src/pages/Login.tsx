@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Button, Field } from '../components/ui';
-import { friendlyError } from '../lib/backend/supabase';
+import { friendlyError, portableFetch } from '../lib/backend/supabase';
 import { supabaseConfig } from '../lib/backend/config';
 
 type Mode = 'loading' | 'owner' | 'in' | 'invite' | 'broken';
@@ -11,7 +11,7 @@ export const PENDING_INVITE = 'ideal-studio:pending-invite';
 async function signupReady(): Promise<string | null> {
   const cfg = supabaseConfig()!;
   try {
-    const r = await fetch(`${cfg.url}/auth/v1/settings`, { headers: { apikey: cfg.key } });
+    const r = await portableFetch(`${cfg.url}/auth/v1/settings`, { headers: { apikey: cfg.key } });
     if (!r.ok) return null;
     const s = await r.json();
     if (s.disable_signup) return 'Novos cadastros estão desligados no Supabase. Ligue “Allow new users to sign up” em Authentication → Sign In / Providers.';
