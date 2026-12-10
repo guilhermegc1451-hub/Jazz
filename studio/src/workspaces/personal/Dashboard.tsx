@@ -4,6 +4,7 @@ import { Badge, Button, DateRangeFilter, Empty, PageHeader, Stat, useDateRange }
 import { daysBetween, fmtDate, inRange, money, MONTHS, today, WEEKDAYS } from '../../lib/format';
 import { summarize, saleFinance } from '../../lib/finance';
 import { usePrefs } from '../../lib/hooks';
+import { useAccess } from '../../lib/user-context';
 import { PROJECT_STATUS_LABEL, PROJECT_TONE, SALE_STATUS_LABEL, SALE_TONE } from '../../lib/labels';
 import { href } from '../../lib/router';
 import { useStore } from '../../lib/store';
@@ -15,6 +16,7 @@ const ACTIVE = new Set(['novo', 'aguardando_info', 'desenvolvimento', 'revisao',
 export function PDashboard() {
   const { data } = useStore();
   const prefs = usePrefs();
+  const { user } = useAccess();
   const range = useDateRange('month');
   const [newSale, setNewSale] = useState(false);
   const now = new Date();
@@ -47,7 +49,7 @@ export function PDashboard() {
   return (
     <>
       <PageHeader
-        title={greeting(prefs.displayName)}
+        title={greeting(user?.name ?? prefs.displayName)}
         subtitle={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()].toLowerCase()} · Jazzbit`}
         actions={
           <Button variant="primary" icon={<Plus />} onClick={() => setNewSale(true)}>

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bell, Check, ChevronsUpDown, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
+import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
+import { logout, ROLE_LABEL } from '../lib/auth';
+import { useAccess } from '../lib/user-context';
 import { WORKSPACES } from '../nav';
 import { href, navigate } from '../lib/router';
 import { useRoute } from '../lib/route-context';
@@ -50,6 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Settings />
             Configurações
           </a>
+          <UserChip />
           <StorageBadge />
         </div>
       </aside>
@@ -93,6 +96,23 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+function UserChip() {
+  const { user } = useAccess();
+  if (!user) return null;
+  return (
+    <div className="row" style={{ padding: '8px 6px 4px 10px', gap: 10 }}>
+      <span className="avatar-initial" aria-hidden>{user.name.trim()[0]?.toUpperCase() || '?'}</span>
+      <span style={{ minWidth: 0, flex: 1 }}>
+        <div className="truncate" style={{ fontSize: 13, fontWeight: 500 }}>{user.name}</div>
+        <div className="faint" style={{ fontSize: 11.5 }}>{ROLE_LABEL[user.role]}</div>
+      </span>
+      <button className="btn ghost icon sm" onClick={logout} aria-label="Sair" title="Sair">
+        <LogOut />
+      </button>
+    </div>
+  );
+}
+
 function StorageBadge() {
   const { backend } = useStore();
   return (
@@ -106,6 +126,9 @@ function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const ws = WORKSPACES[current];
+  const { workspaces } = useAccess();
+  const options = Object.values(WORKSPACES).filter((w) => workspaces.includes(w.id));
+  const single = options.length < 2;
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -119,7 +142,7 @@ function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
   }, [open]);
   return (
     <div className="ws-switch" ref={ref}>
-      <button className="ws-trigger" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}>
+      <button className="ws-trigger" onClick={() => !single && setOpen((o) => !o)} aria-haspopup={single ? undefined : 'menu'} aria-expanded={single ? undefined : open} data-single={single}>
         <span className="ws-icon">
           <ws.icon />
         </span>
@@ -127,11 +150,11 @@ function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
           <div className="ws-name truncate">{ws.name}</div>
           <div className="ws-sub truncate">{ws.subtitle}</div>
         </span>
-        <ChevronsUpDown size={15} className="muted" />
+        {!single && <ChevronsUpDown size={15} className="muted" />}
       </button>
       {open && (
         <div className="ws-menu" role="menu">
-          {Object.values(WORKSPACES).map((w) => (
+          {options.map((w) => (
             <button
               key={w.id}
               className="ws-option"

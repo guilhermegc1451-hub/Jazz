@@ -8,6 +8,9 @@ import { setPrefs } from '../lib/prefs';
 import { useStore } from '../lib/store';
 import { WORKSPACE_TABLES, type TableName } from '../lib/types';
 import { WORKSPACES } from '../nav';
+import { canImport, canManageUsers } from '../lib/auth';
+import { useAccess } from '../lib/user-context';
+import { MyAccount, UsersSection } from './Access';
 import type { SupabaseBackend } from '../lib/backend/supabase';
 import { supabaseConfig } from '../lib/backend/config';
 
@@ -15,6 +18,7 @@ const FILE_FIELDS = ['media_path', 'path', 'avatar_path', 'cover_path'];
 
 export function Settings() {
   const prefs = usePrefs();
+  const { user } = useAccess();
   const { backend, ws, data, reload } = useStore();
   const [usage, setUsage] = useState<{ used: number; quota: number } | null>(null);
   const [email, setEmail] = useState<string | null>(null);
@@ -100,6 +104,9 @@ export function Settings() {
     <>
       <PageHeader title="Configurações" subtitle={`Preferências gerais e dados do workspace ${WORKSPACES[ws].name}.`} />
       <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
+        {user && <MyAccount user={user} />}
+        {user && canManageUsers(user) && <UsersSection actor={user} />}
+        {!user && (
         <section className="card stack">
           <h2 className="section-title">Perfil</h2>
           <Field label="Seu nome" hint="Usado nas saudações do dashboard.">
@@ -115,6 +122,7 @@ export function Settings() {
             </div>
           )}
         </section>
+        )}
 
         <section className="card stack">
           <h2 className="section-title">Preferências</h2>
@@ -173,9 +181,11 @@ export function Settings() {
             <Button icon={<Download />} loading={busy === 'export'} onClick={exportBackup}>
               Exportar backup de {WORKSPACES[ws].name}
             </Button>
-            <Button icon={<Upload />} loading={busy === 'import'} onClick={() => fileInput.current?.click()}>
-              Importar backup
-            </Button>
+            {(!user || canImport(user)) && (
+              <Button icon={<Upload />} loading={busy === 'import'} onClick={() => fileInput.current?.click()}>
+                Importar backup
+              </Button>
+            )}
             <input
               ref={fileInput}
               type="file"

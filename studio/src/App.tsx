@@ -11,6 +11,9 @@ import type { WorkspaceId } from './lib/types';
 import { Shell } from './components/Shell';
 import { ConfirmHost, Empty, Button } from './components/ui';
 import { Settings } from './pages/Settings';
+import { LocalLogin } from './pages/LocalLogin';
+import { useCurrentUser } from './lib/auth';
+import { AccessCtx, type Access } from './lib/user-context';
 import { MDashboard } from './workspaces/madeireira/Dashboard';
 import { Publications } from './workspaces/madeireira/Publications';
 import { InstagramPreview } from './workspaces/madeireira/InstagramPreview';
@@ -67,7 +70,7 @@ export function App() {
           <SupabaseGate render={(b) => <Workspace backend={b} />} />
         </Suspense>
       ) : (
-        <Workspace backend={localBackend()} />
+        <LocalGate />
       )}
     </>
   );
@@ -76,21 +79,37 @@ export function App() {
 let _local: LocalBackend | null = null;
 const localBackend = () => (_local ??= new LocalBackend());
 
-function Workspace({ backend }: { backend: Backend }) {
+/** Browser-only mode: local accounts decide who opens which workspace. */
+function LocalGate() {
+  const user = useCurrentUser();
+  if (!user) return <LocalLogin />;
+  return <Workspace key={user.id} backend={localBackend()} access={{ user, workspaces: user.workspaces }} />;
+}
+
+const ALL: Access = { user: null, workspaces: ['madeireira', 'personal'] };
+
+function Workspace({ backend, access = ALL }: { backend: Backend; access?: Access }) {
   const hash = useHash();
-  const route = useMemo(() => parseHash(hash), [hash]);
+  const parsed = useMemo(() => parseHash(hash), [hash]);
+  const allowed = access.workspaces;
+  // a route to a workspace this user may not open is treated as no route at all
+  const route = parsed && allowed.includes(parsed.ws) ? parsed : null;
   useEffect(() => {
-    if (!route) navigate(getPrefs().lastWorkspace, 'dashboard');
-    else if (route.ws !== getPrefs().lastWorkspace) setPrefs({ lastWorkspace: route.ws });
-  }, [route]);
+    if (!route) {
+      const last = getPrefs().lastWorkspace;
+      navigate(allowed.includes(last) ? last : allowed[0], 'dashboard');
+    } else if (route.ws !== getPrefs().lastWorkspace) setPrefs({ lastWorkspace: route.ws });
+  }, [route, allowed]);
   if (!route) return null;
   const Page = PAGES[route.ws][route.page];
   return (
+    <AccessCtx.Provider value={access}>
     <RouteCtx.Provider value={route}>
       <DataProvider backend={backend} ws={route.ws}>
         <Shell>{Page ? <Guard><Page /></Guard> : <Empty title="Página não encontrada" action={<Button onClick={() => navigate(route.ws)}>Voltar ao dashboard</Button>} />}</Shell>
       </DataProvider>
     </RouteCtx.Provider>
+    </AccessCtx.Provider>
   );
 }
 

@@ -3,6 +3,7 @@ import { CalendarDays, Clapperboard, Lightbulb, ListChecks, Plus } from 'lucide-
 import { Badge, Button, Empty, PageHeader, Stat, Thumb } from '../../components/ui';
 import { addDays, fmtDate, fmtRelative, fmtTime, isoDate, MONTHS, parseLocal, today, WEEKDAYS } from '../../lib/format';
 import { usePrefs } from '../../lib/hooks';
+import { useAccess } from '../../lib/user-context';
 import { PUB_TONE, PUBLICATION_STATUS_LABEL, IDEA_STATUS_LABEL } from '../../lib/labels';
 import { href } from '../../lib/router';
 import { useStore } from '../../lib/store';
@@ -18,6 +19,7 @@ export function greeting(name: string) {
 export function MDashboard() {
   const { data } = useStore();
   const prefs = usePrefs();
+  const { user } = useAccess();
   const [form, setForm] = useState<{ pub?: Publication } | null>(null);
   const t = today();
   const now = new Date();
@@ -50,7 +52,7 @@ export function MDashboard() {
   return (
     <>
       <PageHeader
-        title={greeting(prefs.displayName)}
+        title={greeting(user?.name ?? prefs.displayName)}
         subtitle={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()].toLowerCase()} · Madeireira Ideal`}
         actions={
           <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>

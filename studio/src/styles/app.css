@@ -466,3 +466,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .page-head .actions { margin-left: 0; }
   .search { max-width: none; }
 }
+.ws-trigger[data-single='true'] { cursor: default; }
+.ws-trigger[data-single='true']:active { transform: none; }
+.avatar-initial { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-3); color: var(--text); font-size: 12px; font-weight: 600; flex-shrink: 0; }
