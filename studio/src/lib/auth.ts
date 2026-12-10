@@ -199,7 +199,7 @@ export function useCurrentUser(): PublicUser | null {
 }
 
 /* ---------- permissions ---------- */
-export const canManageUsers = (u: PublicUser | null) => !!u && (u.role === 'owner' || u.role === 'admin');
+export const canManageUsers = (u: { role: Role } | null) => !!u && (u.role === 'owner' || u.role === 'admin');
 export const canImport = canManageUsers;
 
 /** Whether `actor` may create/edit/delete `target` (or a new user when target is null). */

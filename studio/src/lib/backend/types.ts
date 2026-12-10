@@ -16,6 +16,8 @@ export interface Backend {
   removeFile(path: string): Promise<void>;
   /** Raw file bytes (used by backup export). */
   readFile(path: string): Promise<Blob | null>;
+  /** Live updates from other people (Supabase only). Returns an unsubscribe function. */
+  subscribe?(ws: WorkspaceId, onChange: (table: TableName) => void): () => void;
 }
 
 export class BackendError extends Error {}

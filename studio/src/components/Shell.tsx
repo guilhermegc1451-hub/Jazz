@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
-import { logout, ROLE_LABEL } from '../lib/auth';
+import { ROLE_LABEL } from '../lib/auth';
 import { useAccess } from '../lib/user-context';
 import { WORKSPACES } from '../nav';
 import { href, navigate } from '../lib/router';
@@ -97,7 +97,7 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 function UserChip() {
-  const { user } = useAccess();
+  const { user, logout } = useAccess();
   if (!user) return null;
   return (
     <div className="row" style={{ padding: '8px 6px 4px 10px', gap: 10 }}>

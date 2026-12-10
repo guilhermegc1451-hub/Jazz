@@ -102,6 +102,49 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
     if (wsRef.current === target) setData(next);
   }, []);
 
+  // Live updates: what another person changes shows up here without reloading.
+  // Realtime events when available, plus a refresh when the tab regains focus
+  // and a slow poll as a safety net.
+  useEffect(() => {
+    if (backend.kind !== 'supabase') return;
+    let alive = true;
+    const pending = new Set<TableName>();
+    let timer: number | undefined;
+    const flush = () => {
+      timer = undefined;
+      const tables = [...pending];
+      pending.clear();
+      for (const t of tables)
+        backend
+          .list(t, ws)
+          .then((rows) => alive && mutate(ws, t, () => rows))
+          .catch(() => undefined);
+    };
+    const refresh = (t: TableName) => {
+      pending.add(t);
+      if (timer === undefined) timer = window.setTimeout(flush, 250);
+    };
+    const refreshAll = () => WORKSPACE_TABLES[ws].forEach(refresh);
+    let last = Date.now();
+    const onFocus = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 5000) return;
+      last = Date.now();
+      refreshAll();
+    };
+    const poll = window.setInterval(() => document.visibilityState === 'visible' && refreshAll(), 60_000);
+    const unsubscribe = backend.subscribe?.(ws, refresh);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      window.clearInterval(poll);
+      unsubscribe?.();
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, [backend, ws, mutate]);
+
   const create = useCallback(
     async <K extends TableName>(table: K, row: NewRow<TableMap[K]>, opts?: Opts) => {
       const target = wsRef.current;

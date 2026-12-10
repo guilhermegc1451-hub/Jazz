@@ -12,7 +12,7 @@ import { Shell } from './components/Shell';
 import { ConfirmHost, Empty, Button } from './components/ui';
 import { Settings } from './pages/Settings';
 import { LocalLogin } from './pages/LocalLogin';
-import { useCurrentUser } from './lib/auth';
+import { logout, useCurrentUser } from './lib/auth';
 import { AccessCtx, type Access } from './lib/user-context';
 import { MDashboard } from './workspaces/madeireira/Dashboard';
 import { Publications } from './workspaces/madeireira/Publications';
@@ -67,7 +67,7 @@ export function App() {
       <ConfirmHost />
       {useSupabase ? (
         <Suspense fallback={<div className="loading-screen"><span className="spinner" /></div>}>
-          <SupabaseGate render={(b) => <Workspace backend={b} />} />
+          <SupabaseGate render={(b, access) => <Workspace key={access.user?.id} backend={b} access={access} />} />
         </Suspense>
       ) : (
         <LocalGate />
@@ -83,10 +83,10 @@ const localBackend = () => (_local ??= new LocalBackend());
 function LocalGate() {
   const user = useCurrentUser();
   if (!user) return <LocalLogin />;
-  return <Workspace key={user.id} backend={localBackend()} access={{ user, workspaces: user.workspaces }} />;
+  return <Workspace key={user.id} backend={localBackend()} access={{ mode: 'local', user, workspaces: user.workspaces, logout }} />;
 }
 
-const ALL: Access = { user: null, workspaces: ['madeireira', 'personal'] };
+const ALL: Access = { mode: 'none', user: null, workspaces: ['madeireira', 'personal'], logout: () => undefined };
 
 function Workspace({ backend, access = ALL }: { backend: Backend; access?: Access }) {
   const hash = useHash();
