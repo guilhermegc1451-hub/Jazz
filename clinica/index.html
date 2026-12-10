@@ -4,343 +4,657 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clínica Lumen — Saúde integrada com cuidado humano</title>
-<meta name="claude:search" content="Site completo de uma clínica médica fictícia, Clínica Lumen, feito como projeto de portfólio. Traz logo, hero com ilustração, especialidades, equipe, depoimentos, formulário de agendamento, FAQ e rodapé. Visual em verde profundo, creme e pêssego, com tipografia serifada elegante.">
+<meta name="claude:search" content="Site completo e animado de uma clínica médica fictícia, Clínica Lumen, feito como projeto de portfólio. Tem abertura animada, especialidades, história em linha do tempo, estrutura, equipe com fotos, planos de check-up, depoimentos em faixa contínua, dicas de saúde, agendamento, mapa, perguntas frequentes e rodapé. Visual em verde profundo, creme e pêssego, com tipografia serifada elegante.">
 <meta name="description" content="Clínica Lumen: consultas, exames e acompanhamento com especialistas. Agende online.">
 <meta name="theme-color" content="#0f4c45">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 58V30a22 22 0 0 1 44 0v28z' fill='%230f4c45'/%3E%3Cpath d='M21 58V33a11 11 0 0 1 22 0v25z' fill='%23f7f3ec'/%3E%3Ccircle cx='32' cy='50' r='7' fill='%23e8a87c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('lumen-seen'))document.documentElement.classList.add('seen');sessionStorage.setItem('lumen-seen','1')}catch(e){}</script>
 <style>
+/* VOICE: calmo, acolhedor, premium · IDEA: a porta em arco por onde entra a luz
+   PICTURE: retratos reais em arcos · COLOUR: verde profundo, creme, pêssego
+   TYPE: Fraunces + Inter · LAYOUT: bandas cheias alternando claro/escuro */
 :root{
-  --ink:#0d2421; --muted:#55706b; --bg:#f7f3ec; --card:#fffdf9;
-  --brand:#0f4c45; --brand-2:#1b6b61; --accent:#e8a87c; --line:#e4ddd1;
-  --r:20px; --ease:cubic-bezier(.22,1,.36,1);
+  --ink:#0d2421;--muted:#55706b;--bg:#f7f3ec;--card:#fffdf9;--brand:#0f4c45;--brand-2:#1b6b61;
+  --accent:#e8a87c;--accent-soft:#fbe9dc;--mint:#e6efed;--line:#e4ddd1;--r:22px;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(2rem,4.2vw,3.2rem)}
+em{font-style:italic;font-weight:500;color:var(--brand-2)}
 a{color:inherit;text-decoration:none}
-img,svg{display:block}
-.wrap{width:min(1160px,92%);margin-inline:auto}
-.eyebrow{font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-2)}
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.5rem;border-radius:999px;font-weight:600;border:0;cursor:pointer;font-family:inherit;font-size:1rem;transition:transform .2s var(--ease),background .2s}
+img,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+main{overflow-x:clip}
+.wrap{width:min(1200px,92%);margin-inline:auto}
+section{padding:clamp(4rem,9vw,7rem) 0}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:600;color:var(--brand-2)}
+.eyebrow::before{content:"";width:18px;height:1.5px;background:currentColor}
+.lead{font-size:1.12rem;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:3rem;flex-wrap:wrap}
+.head h2{max-width:38rem;margin-top:.7rem}
+.head p{color:var(--muted);max-width:26rem}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;gap:.55rem;min-height:48px;padding:0 1.5rem;border-radius:999px;font-weight:600;border:0;cursor:pointer;position:relative;overflow:hidden;isolation:isolate;transition:transform 160ms var(--ease-out),color 200ms ease}
 .btn:active{transform:scale(.97)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .btn-primary{background:var(--brand);color:#fff}
-.btn-primary:hover{background:var(--brand-2)}
-.btn-ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
-section{padding:6rem 0}
+.btn-primary::after{content:"";position:absolute;inset:0;background:var(--accent);transform:translateY(101%);transition:transform 450ms var(--ease-out);z-index:-1}
+.btn-ghost{color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.btn .arr{transition:transform 300ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{color:var(--ink)}
+  .btn-primary:hover::after{transform:none}
+  .btn:hover .arr{transform:translateX(4px)}
+}
+
+/* Abertura (1ª visita da sessão) */
+.loader{position:fixed;inset:0;z-index:100;background:var(--brand);display:grid;place-items:center;animation:lift 900ms var(--ease-in-out) 1300ms forwards}
+.loader svg{width:84px;height:84px}
+.loader .sun{animation:sunrise 900ms var(--ease-out) 250ms both}
+.loader p{position:absolute;bottom:12%;color:#f4efe6;font-family:Fraunces,serif;font-size:1.3rem;opacity:0;animation:fadeup 700ms var(--ease-out) 450ms forwards}
+@keyframes lift{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes sunrise{from{transform:translateY(16px);opacity:0}}
+@keyframes fadeup{from{transform:translateY(10px)}to{opacity:1;transform:none}}
+.seen .loader{display:none}
+
+/* Cursor seguidor */
+.cursor{position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid var(--brand-2);border-radius:50%;pointer-events:none;z-index:90;opacity:0;transition:opacity 200ms ease}
+.cursor i{position:absolute;inset:0;border-radius:50%;background:var(--accent);transform:scale(.15);transition:transform 300ms var(--ease-out),opacity 300ms ease}
+.cursor.big i{transform:scale(1);opacity:.25}
+
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:70}
 
 /* Header */
-header{position:sticky;top:0;z-index:50;background:rgba(247,243,236,.85);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+header{position:sticky;top:0;z-index:50;background:rgba(247,243,236,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:transform 400ms var(--ease-out),border-color 300ms ease}
 header.scrolled{border-color:var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
-.logo{display:flex;align-items:center;gap:.7rem;font-family:Fraunces,serif;font-size:1.4rem;font-weight:600;color:var(--brand)}
-.logo small{display:block;font:500 .62rem/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-.menu{display:flex;gap:2rem;list-style:none;font-weight:500;font-size:.95rem}
-.menu a{color:var(--muted);transition:color .2s}
-.menu a:hover{color:var(--brand)}
-.burger{display:none;background:none;border:0;cursor:pointer;padding:.5rem}
-.burger span{display:block;width:24px;height:2px;background:var(--ink);margin:5px 0;transition:.3s}
+header.hide{transform:translateY(-100%)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:1rem}
+.logo{display:flex;align-items:center;gap:.7rem;font-family:Fraunces,serif;font-size:1.5rem;font-weight:600;color:var(--brand)}
+.logo small{display:block;font:500 .66rem/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.logo .sun{transition:transform 500ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.logo:hover .sun{transform:translateY(-6px)}}
+.menu{display:flex;gap:1.8rem;list-style:none;font-weight:500;font-size:.95rem}
+.menu a{color:var(--muted);position:relative;padding:.4rem 0;transition:color 200ms ease}
+.menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--brand);transform:scaleX(0);transform-origin:right;transition:transform 350ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.menu a:hover{color:var(--brand)}.menu a:hover::after{transform:scaleX(1);transform-origin:left}}
+.burger{display:none;background:none;border:0;cursor:pointer;width:44px;height:44px;position:relative}
+.burger span{position:absolute;left:10px;width:24px;height:2px;background:var(--ink);transition:transform 300ms var(--ease-out),opacity 200ms ease}
+.burger span:nth-child(1){top:15px}.burger span:nth-child(2){top:21px}.burger span:nth-child(3){top:27px}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 
-/* Hero */
-.hero{padding:4rem 0 6rem}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:center}
-.hero h1{font-size:clamp(2.6rem,5.5vw,4.4rem);margin:1rem 0 1.4rem}
-.hero h1 em{font-style:italic;color:var(--brand-2)}
-.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:34rem;margin-bottom:2rem}
-.cta{display:flex;gap:1rem;flex-wrap:wrap}
-.trust{display:flex;gap:2.5rem;margin-top:3rem}
-.trust b{display:block;font-family:Fraunces,serif;font-size:2rem;color:var(--brand)}
-.trust span{font-size:.85rem;color:var(--muted)}
-.hero-art{position:relative;aspect-ratio:4/5;border-radius:200px 200px var(--r) var(--r);background:#dcdcd8}
-.clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
-.clip svg{width:100%;height:100%}
-.float{position:absolute;background:var(--card);border-radius:16px;padding:1rem 1.2rem;box-shadow:0 20px 40px -12px rgba(13,36,33,.3);font-size:.85rem;display:flex;gap:.8rem;align-items:center;animation:bob 6s ease-in-out infinite}
-.float i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#fbe9dc;font-style:normal;font-size:1.1rem}
-.float b{display:block;font-size:.95rem}
-.f1{left:-2rem;bottom:18%;z-index:1}
-.f2{right:-1.5rem;top:12%;z-index:1;animation-delay:-3s}
-@keyframes bob{50%{transform:translateY(-10px)}}
-
-/* Serviços */
-.head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:3rem;flex-wrap:wrap}
-.head h2{font-size:clamp(2rem,4vw,3rem);max-width:36rem;margin-top:.6rem}
-.head p{color:var(--muted);max-width:26rem}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:2rem;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.card:hover{transform:translateY(-4px);box-shadow:0 24px 40px -20px rgba(13,36,33,.25)}
-.ico{width:52px;height:52px;border-radius:14px;background:#e6efed;display:grid;place-items:center;margin-bottom:1.4rem;color:var(--brand)}
-.card h3{font-size:1.35rem;margin-bottom:.5rem}
-.card p{color:var(--muted);font-size:.95rem}
-
-/* Sobre */
-.about{background:var(--brand);color:#f4efe6;border-radius:32px;margin:0 2%;}
-.about .eyebrow{color:var(--accent)}
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
-.about h2{font-size:clamp(2rem,4vw,3rem);margin:.6rem 0 1.2rem}
-.about p{opacity:.8;margin-bottom:1rem}
-.steps{list-style:none;display:grid;gap:1rem;counter-reset:s}
-.steps li{counter-increment:s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.2rem 1.4rem 1.2rem 4rem;position:relative}
-.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:1.3rem;top:1.15rem;font-family:Fraunces,serif;color:var(--accent);font-size:1.2rem}
-.steps b{display:block;margin-bottom:.2rem}
-.steps span{opacity:.7;font-size:.92rem}
-
-/* Equipe */
-.team{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
-.doc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.doc .ph{aspect-ratio:4/5}
-.doc div:last-child{padding:1.2rem 1.4rem}
-.doc h3{font-size:1.1rem}
-.doc p{color:var(--muted);font-size:.88rem}
-
-/* Depoimentos */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
-.quote{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:2rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem}
-.quote p{font-family:Fraunces,serif;font-size:1.15rem;line-height:1.45}
-.stars{color:var(--accent);letter-spacing:2px}
-.quote small{color:var(--muted)}
-
-/* Agendar */
-.book{display:grid;grid-template-columns:.9fr 1.1fr;gap:3rem;background:var(--card);border:1px solid var(--line);border-radius:32px;padding:3.5rem}
-.book h2{font-size:clamp(2rem,4vw,2.8rem);margin:.6rem 0 1rem}
-.book .info{color:var(--muted)}
-.info ul{list-style:none;margin-top:2rem;display:grid;gap:1rem}
-.info li{display:flex;gap:.8rem;align-items:start}
-.info li b{color:var(--ink);display:block}
-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-label{font-size:.85rem;font-weight:500;display:grid;gap:.4rem}
-label.full{grid-column:1/-1}
-input,select,textarea{font:inherit;padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(27,107,97,.12)}
-form .btn{grid-column:1/-1;justify-content:center}
-.ok{grid-column:1/-1;background:#e6efed;color:var(--brand);padding:1rem;border-radius:12px;font-weight:500;display:none}
-
-/* FAQ */
-.faq{max-width:780px;margin:0 auto}
-details{border-bottom:1px solid var(--line);padding:1.4rem 0}
-summary{cursor:pointer;font-weight:600;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
-summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--brand-2);transition:transform .3s var(--ease)}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--muted);margin-top:.8rem}
-
-/* Footer */
-footer{background:var(--ink);color:#c9d6d3;padding:4.5rem 0 2rem;margin-top:4rem}
-.foot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2rem}
-footer .logo{color:#fff}
-footer .logo small{color:#8fa7a2}
-footer h4{color:#fff;font-size:.9rem;margin-bottom:1rem}
-footer ul{list-style:none;display:grid;gap:.5rem;font-size:.92rem}
-footer a:hover{color:var(--accent)}
-.legal{border-top:1px solid rgba(255,255,255,.1);margin-top:3rem;padding-top:1.5rem;display:flex;justify-content:space-between;font-size:.82rem;color:#8fa7a2;flex-wrap:wrap;gap:1rem}
-
-.wa{position:fixed;right:1.4rem;bottom:1.4rem;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 28px -8px rgba(0,0,0,.35);z-index:40;transition:transform .2s var(--ease)}
-.wa:hover{transform:scale(1.06)}
-
-/* Reveal */
-.rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+/* Palavras */
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.split .w>span{display:inline-block;transform:translateY(110%);transition:transform 900ms var(--ease-out)}
+.split.in .w>span{transform:none}
+.rv{opacity:0;transform:translateY(28px);transition:opacity 800ms var(--ease-out),transform 800ms var(--ease-out)}
 .rv.in{opacity:1;transform:none}
 
+/* Hero */
+.hero{padding:3.5rem 0 5rem}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:4rem;align-items:center}
+.hero h1{font-size:clamp(2.7rem,6vw,4.8rem);margin:1.1rem 0 1.4rem;line-height:1.02}
+.hero .lead{max-width:33rem;margin-bottom:2.2rem}
+.cta{display:flex;gap:.9rem;flex-wrap:wrap}
+.badges{display:flex;gap:1.4rem;margin-top:2.4rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.badges span{display:flex;align-items:center;gap:.45rem}
+.badges b{width:22px;height:22px;border-radius:50%;background:var(--mint);color:var(--brand);display:grid;place-items:center;font-size:.72rem}
+.hero-art{position:relative;aspect-ratio:4/5}
+.arch{position:absolute;inset:0;border-radius:999px 999px var(--r) var(--r);overflow:hidden;background:#dcdcd8;clip-path:inset(100% 0 0 0 round 999px 999px 22px 22px);transition:clip-path 1300ms var(--ease-in-out) 200ms}
+.arch .px{position:absolute;inset:-70px 0 0;will-change:transform}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:scale(1.18);transition:transform 1800ms var(--ease-out) 200ms}
+.hero.go .arch{clip-path:inset(0 0 0 0 round 999px 999px 22px 22px)}
+.hero.go .arch img{transform:scale(1)}
+.arch::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(15,76,69,.35),transparent 40%)}
+.orbit{position:absolute;inset:-6%;border:1.5px dashed rgba(27,107,97,.3);border-radius:999px 999px 30px 30px;z-index:-1;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{position:absolute;z-index:2;background:var(--card);border-radius:16px;padding:.9rem 1.1rem;box-shadow:0 22px 44px -14px rgba(13,36,33,.32);font-size:.84rem;display:flex;gap:.75rem;align-items:center;opacity:0;transform:translateY(18px) scale(.96);transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out)}
+.float b{display:block;font-size:.95rem}
+.float .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:#b8673a;flex:none}
+.hero.go .float{opacity:1;transform:none}
+.hero.go .f1{transition-delay:1000ms}.hero.go .f2{transition-delay:1150ms}.hero.go .f3{transition-delay:1300ms}
+.float>*{animation:bob 6s ease-in-out infinite}
+.f2>*{animation-delay:-2s}.f3>*{animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.f1{left:-2.2rem;bottom:22%}.f2{right:-1.6rem;top:14%}.f3{left:10%;bottom:-1.6rem}
+.live{width:8px;height:8px;border-radius:50%;background:#2fb67c;position:relative}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:#2fb67c;animation:pingr 2s ease-out infinite}
+@keyframes pingr{to{transform:scale(3);opacity:0}}
+.avs{display:flex}.avs img{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);margin-left:-9px;object-fit:cover;object-position:50% 12%}.avs img:first-child{margin:0}
 
-/* v2 animations & people */
-.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:60}
-.logo .sun{animation:rise 2.4s var(--ease) both}
-.logo:hover .sun{animation:rise 1.2s var(--ease)}
-@keyframes rise{from{transform:translateY(14px);opacity:0}}
-.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
-.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
-.split.in .w>span{transform:none}
-.rings{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(15,76,69,.35),transparent 35%)}
-.hero-doc{position:absolute;inset:-90px 0 0 0;will-change:transform}
-.hero-doc img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.f3{left:12%;bottom:-1.4rem;animation-delay:-1.5s}
-.avs{display:flex}.avs img{object-fit:cover;object-position:50% 15%;width:32px;height:32px;border-radius:50%;border:2px solid var(--card);margin-left:-9px}.avs img:first-child{margin:0}
-.marq{overflow:hidden;background:var(--ink);color:#f4efe6;padding:1.3rem 0;transform:rotate(-1.5deg);margin:2rem -2% 0;width:104%}
-.track{display:flex;gap:2.2rem;width:max-content;animation:mq 32s linear infinite;font-family:Fraunces,serif;font-size:clamp(1.4rem,3vw,2.2rem);align-items:center}
-.track i{color:var(--accent);font-style:normal;font-size:.7em}
-.marq:hover .track{animation-play-state:paused}
+/* Faixa */
+.marq-wrap{overflow:hidden;padding:1.6rem 0}
+.marq{overflow:hidden;background:var(--ink);color:#f4efe6;padding:1.25rem 0;transform:rotate(-1.6deg);margin:0 -3%;width:106%}
+.track{display:flex;gap:2.2rem;width:max-content;animation:mq 36s linear infinite;font-family:Fraunces,serif;font-size:clamp(1.4rem,3vw,2.2rem);align-items:center}
+.track i{color:var(--accent);font-style:normal;font-size:.6em}
 @keyframes mq{to{transform:translateX(-50%)}}
-.card{position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(232,168,124,.18),transparent 60%);opacity:0;transition:opacity .4s}
-.card:hover::before{opacity:1}
-.card .ico{transition:transform .5s var(--ease),background .3s}
-.card:hover .ico{transform:rotate(-8deg) scale(1.08);background:#fbe9dc}
-.about{clip-path:inset(0 var(--ci,6%) round 32px);transition:clip-path .1s linear}
-.doc{transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
-.doc .ph{background:var(--g);overflow:hidden;clip-path:inset(100% 0 0 0);transition:clip-path 1.1s var(--ease)}
-.doc.in .ph{clip-path:inset(0)}
-.doc .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;transition:transform .8s var(--ease)}
-.doc:hover{transform:translateY(-6px);box-shadow:0 30px 50px -25px rgba(13,36,33,.35)}
-.doc:hover .ph img{transform:scale(1.06)}
-.doc .crm{font-size:.75rem;color:var(--brand-2);margin-top:.3rem;display:block}
-.qa{width:44px;height:44px;border-radius:50%;margin-bottom:.6rem;display:grid;place-items:center;background:#e6efed;color:var(--brand);font-weight:600;font-size:.9rem}
-.btn{will-change:transform}
-.btn-primary{position:relative;overflow:hidden;isolation:isolate}
-.btn-primary::after{content:"";position:absolute;inset:0;background:var(--accent);transform:translateY(101%);transition:transform .45s var(--ease);z-index:-1;border-radius:inherit}
-.btn-primary:hover{color:var(--ink)}
-.btn-primary:hover::after{transform:none}
-.steps li{transition:transform .5s var(--ease),background .3s}
-.steps li:hover{transform:translateX(8px);background:rgba(255,255,255,.1)}
-@media (max-width:720px){.f3{display:none}.about{clip-path:none}}
-@media (max-width:960px){
-  .hero-grid,.about-grid,.book{grid-template-columns:1fr}
-  .hero-art{max-width:420px;margin:0 auto;width:100%}
-  .grid3,.quotes{grid-template-columns:1fr 1fr}
-  .team{grid-template-columns:1fr 1fr}
-  .foot{grid-template-columns:1fr 1fr}
-  .book{padding:2rem}
+@media (hover:hover){.marq:hover .track{animation-play-state:paused}}
+
+/* Serviços */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:2rem;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.6rem;transition:transform 500ms var(--ease-out),box-shadow 500ms var(--ease-out),opacity 800ms var(--ease-out)}
+.card::before{content:"";position:absolute;width:340px;height:340px;left:-170px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(232,168,124,.22),transparent 65%);opacity:0;transform:translate(var(--mx,0),var(--my,0));transition:opacity 400ms ease;pointer-events:none}
+.ico{width:54px;height:54px;border-radius:15px;background:var(--mint);display:grid;place-items:center;margin-bottom:.8rem;color:var(--brand);transition:transform 500ms var(--ease-out),background-color 300ms ease}
+.card h3{font-size:1.35rem}
+.card p{color:var(--muted);font-size:.95rem;flex:1}
+.card ul{list-style:none;font-size:.85rem;color:var(--muted);display:grid;gap:.3rem;margin:.4rem 0}
+.card ul li::before{content:"✓";color:var(--brand-2);font-weight:700;margin-right:.45rem}
+.more{font-weight:600;font-size:.9rem;color:var(--brand);display:inline-flex;gap:.4rem;align-items:center;margin-top:.4rem;min-height:44px}
+.more .arr{transition:transform 300ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .card:hover{transform:translateY(-6px);box-shadow:0 30px 50px -28px rgba(13,36,33,.35)}
+  .card:hover::before{opacity:1}
+  .card:hover .ico{transform:rotate(-8deg) scale(1.08);background-color:var(--accent-soft)}
+  .card:hover .more .arr{transform:translateX(5px)}
 }
-@media (max-width:720px){
-  section{padding:4rem 0}
-  .menu{position:fixed;inset:76px 0 auto 0;flex-direction:column;background:var(--bg);padding:1.5rem 4%;gap:1.2rem;border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s}
+
+/* Números */
+.stats{background:var(--brand);color:#f4efe6;padding:clamp(3rem,6vw,4.5rem) 0}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem}
+.stat b{display:block;font-family:Fraunces,serif;font-size:clamp(2.4rem,5vw,3.6rem);font-weight:600;line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{opacity:.75;font-size:.92rem;display:block;margin-top:.5rem}
+.stat{border-left:1px solid rgba(255,255,255,.15);padding-left:1.4rem}
+
+/* História */
+.story{display:grid;grid-template-columns:.9fr 1.1fr;gap:4rem;align-items:start}
+.story-intro{position:sticky;top:110px}
+.story-intro h2{margin:.7rem 0 1.2rem}
+.story-intro p{color:var(--muted);margin-bottom:1rem}
+.quote-big{font-family:Fraunces,serif;font-style:italic;font-size:1.3rem;color:var(--brand);border-left:3px solid var(--accent);padding-left:1.2rem;margin-top:2rem}
+.quote-big small{display:block;font:500 .85rem Inter,sans-serif;font-style:normal;color:var(--muted);margin-top:.6rem}
+.tlw{position:relative;padding-left:2.6rem}
+.tlw::before,.tl-fill{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-fill{background:var(--brand-2);transform-origin:top;transform:scaleY(0)}
+.tl{list-style:none;display:grid;gap:2.4rem}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-2.6rem;top:.35rem;width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--brand-2);transition:background-color 400ms ease,transform 400ms var(--ease-out)}
+.tl li.in::before{background:var(--accent);transform:scale(1.1)}
+.tl .yr{font-family:Fraunces,serif;font-size:2rem;color:var(--brand-2);line-height:1}
+.tl h3{font-size:1.25rem;margin:.4rem 0 .3rem}
+.tl p{color:var(--muted)}
+
+/* Estrutura */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(190px,auto);gap:1.2rem}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.8rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.4rem;position:relative;overflow:hidden}
+.tile h3{font-size:1.2rem}
+.tile p{color:var(--muted);font-size:.92rem}
+.tile .ico{margin-bottom:auto}
+.tile.big{grid-column:span 2;grid-row:span 2;background:var(--brand);color:#f4efe6;border:0;justify-content:space-between;gap:1.4rem}
+.tile.big p{color:#c9d6d3}
+.tile.big svg.bld{width:100%;height:auto;max-height:260px}
+.tile.warm{background:var(--accent-soft);border-color:#f3d6c0}
+.tile.wide{grid-column:span 2}
+.bld .win{opacity:.25;animation:lights 5s ease-in-out infinite}
+@keyframes lights{50%{opacity:1}}
+
+/* Jornada */
+.journey{background:var(--ink);color:#f4efe6;border-radius:36px;margin:0 2%}
+.journey .eyebrow,.journey em{color:var(--accent)}
+.jgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem;margin-top:3rem;counter-reset:s}
+.step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:1.8rem;counter-increment:s;position:relative;transition:transform 500ms var(--ease-out),background-color 300ms ease,opacity 800ms var(--ease-out)}
+.step::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--ink);font-family:Fraunces,serif;font-weight:600;font-size:1.2rem;margin-bottom:1.4rem}
+.step h3{font-size:1.2rem;margin-bottom:.4rem}
+.step p{opacity:.72;font-size:.93rem}
+.step .t{display:inline-block;margin-top:1rem;font-size:.78rem;padding:.25rem .7rem;border-radius:999px;background:rgba(232,168,124,.15);color:var(--accent);white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.step:hover{transform:translateY(-6px);background-color:rgba(255,255,255,.09)}}
+
+/* Equipe */
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform 500ms var(--ease-out),box-shadow 500ms var(--ease-out),opacity 800ms var(--ease-out)}
+.doc .ph{aspect-ratio:4/5;overflow:hidden;position:relative;background:#e3e3df;clip-path:inset(100% 0 0 0);transition:clip-path 1100ms var(--ease-in-out)}
+.doc.in .ph{clip-path:inset(0)}
+.doc .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;transition:transform 900ms var(--ease-out)}
+.doc .ov{position:absolute;inset:auto .8rem .8rem;background:rgba(255,253,249,.94);border-radius:14px;padding:.7rem 1rem;font-size:.84rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;transform:translateY(130%);transition:transform 450ms var(--ease-out)}
+.doc .ov b{color:var(--brand)}
+.doc .body{padding:1.2rem 1.4rem 1.4rem}
+.doc h3{font-size:1.12rem}
+.doc .sp{color:var(--muted);font-size:.9rem}
+.doc .bio{font-size:.84rem;color:var(--muted);margin-top:.6rem;line-height:1.5}
+.doc .crm{font-size:.75rem;color:var(--brand-2);margin-top:.6rem;display:block}
+@media (hover:hover) and (pointer:fine){
+  .doc:hover{transform:translateY(-6px);box-shadow:0 30px 50px -26px rgba(13,36,33,.35)}
+  .doc:hover .ph img{transform:scale(1.06)}
+  .doc:hover .ov{transform:none}
+}
+@media (hover:none){.doc .ov{transform:none}}
+
+/* Planos */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:2.2rem;display:flex;flex-direction:column;gap:1rem;position:relative;transition:transform 500ms var(--ease-out),box-shadow 500ms var(--ease-out),opacity 800ms var(--ease-out)}
+.plan h3{font-size:1.5rem}
+.plan p{color:var(--muted);font-size:.93rem}
+.plan .price{font-family:Fraunces,serif;font-size:2.6rem;color:var(--brand);line-height:1;white-space:nowrap}
+.plan .price small{font:500 .9rem Inter,sans-serif;color:var(--muted)}
+.plan ul{list-style:none;display:grid;gap:.55rem;font-size:.93rem;flex:1}
+.plan li{display:flex;gap:.6rem}
+.plan li::before{content:"✓";color:var(--brand-2);font-weight:700}
+.plan .btn{justify-content:center}
+.plan.feat{background:var(--brand);color:#f4efe6;border:0;overflow:hidden;isolation:isolate}
+.plan.feat::before{content:"";position:absolute;width:160%;aspect-ratio:1;left:-30%;top:50%;margin-top:-80%;background:conic-gradient(from 0deg,transparent 0 70%,var(--accent) 85%,transparent 100%);animation:spin 6s linear infinite;z-index:-2}
+.plan.feat::after{content:"";position:absolute;inset:2px;border-radius:24px;background:var(--brand);z-index:-1}
+.plan.feat .price{color:#fff}.plan.feat .price small,.plan.feat p{color:#c9d6d3}
+.plan.feat li::before{color:var(--accent)}
+.plan.feat .btn-primary{background:var(--accent);color:var(--ink)}
+.plan.feat .btn-primary::after{background:#fff}
+.tag{position:absolute;top:1.4rem;right:1.4rem;font-size:.75rem;font-weight:600;background:var(--accent);color:var(--ink);padding:.3rem .75rem;border-radius:999px}
+@media (hover:hover) and (pointer:fine){.plan:hover{transform:translateY(-6px);box-shadow:0 30px 50px -28px rgba(13,36,33,.4)}}
+.note{font-size:.8rem;color:var(--muted);margin-top:1.4rem;text-align:center}
+
+/* Depoimentos */
+.tq{display:grid;gap:1.2rem;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tq .row{display:flex;gap:1.2rem;width:max-content;animation:mq 60s linear infinite}
+.tq .row.rev{animation-direction:reverse;animation-duration:70s}
+@media (hover:hover){.tq:hover .row{animation-play-state:paused}}
+.quote{width:360px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.7rem;display:flex;flex-direction:column;gap:1.1rem}
+.quote p{font-family:Fraunces,serif;font-size:1.08rem;line-height:1.45}
+.quote .who{display:flex;gap:.8rem;align-items:center;font-size:.85rem;color:var(--muted)}
+.quote .who b{display:block;color:var(--ink)}
+.qa{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--brand);font-weight:600;font-size:.85rem;flex:none}
+.stars{color:var(--accent);letter-spacing:2px}
+.rating{display:flex;gap:1rem;align-items:center;justify-content:center;margin-top:2rem;color:var(--muted);font-size:.92rem;flex-wrap:wrap}
+.rating b{font-family:Fraunces,serif;font-size:1.6rem;color:var(--ink)}
+
+/* Dicas */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.post{display:flex;flex-direction:column;gap:.8rem}
+.post .th{aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;position:relative}
+.post .th div{position:absolute;inset:0;display:grid;place-items:center;transition:transform 900ms var(--ease-out)}
+.post .th svg{width:30%;height:auto;color:rgba(255,255,255,.9)}
+.post .meta{font-size:.8rem;color:var(--muted);display:flex;gap:.8rem}
+.post .meta span:first-child{color:var(--brand-2);font-weight:600}
+.post h3{font-size:1.25rem;transition:color 200ms ease}
+.post p{color:var(--muted);font-size:.93rem}
+@media (hover:hover) and (pointer:fine){.post:hover .th div{transform:scale(1.07)}.post:hover h3{color:var(--brand-2)}}
+
+/* Agendar */
+.book{display:grid;grid-template-columns:.9fr 1.1fr;gap:3rem;background:var(--card);border:1px solid var(--line);border-radius:32px;padding:clamp(1.6rem,4vw,3.5rem)}
+.book h2{margin:.7rem 0 1rem}
+.info{color:var(--muted)}
+.info ul{list-style:none;margin-top:2rem;display:grid;gap:1.1rem}
+.info li{display:flex;gap:.9rem;align-items:start}
+.info li .ic{width:40px;height:40px;border-radius:12px;background:var(--mint);color:var(--brand);display:grid;place-items:center;flex:none}
+.info li b{color:var(--ink);display:block}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-content:start}
+label{font-size:.85rem;font-weight:500;display:grid;gap:.4rem}
+.full{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;min-height:48px;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);transition:border-color 200ms ease,box-shadow 200ms ease}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(27,107,97,.14)}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips label{display:block;position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none;min-height:0}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 1rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;transition:background-color 200ms ease,color 200ms ease,border-color 200ms ease,transform 160ms var(--ease-out)}
+.chips span:active{transform:scale(.97)}
+.chips input:checked+span{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+form .btn{grid-column:1/-1;justify-content:center}
+.ok{grid-column:1/-1;display:flex;gap:.8rem;align-items:center;background:var(--mint);color:var(--brand);padding:1rem 1.2rem;border-radius:14px;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity 400ms var(--ease-out),transform 400ms var(--ease-out);pointer-events:none}
+.ok.show{opacity:1;transform:none}
+.ok svg{flex:none}
+.ok svg path{stroke-dasharray:30;stroke-dashoffset:30}
+.ok.show svg path{animation:draw 500ms var(--ease-out) 200ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* Localização */
+.loc{display:grid;grid-template-columns:1.2fr .8fr;gap:1.2rem}
+.map{border-radius:28px;overflow:hidden;background:#e9e4da;position:relative;min-height:380px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:52%;top:46%;width:46px;height:46px;margin:-56px 0 0 -23px}
+.pin .dot{width:46px;height:46px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);display:grid;place-items:center;box-shadow:0 10px 20px -6px rgba(13,36,33,.5);animation:drop 2.6s var(--ease-out) infinite}
+.pin .dot i{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+@keyframes drop{0%,70%,100%{transform:rotate(-45deg) translate(0,0)}80%{transform:rotate(-45deg) translate(4px,-4px)}}
+.pin::after,.pin::before{content:"";position:absolute;left:50%;top:52px;width:60px;height:20px;margin:-10px 0 0 -30px;border-radius:50%;border:2px solid var(--brand-2);opacity:0;animation:wave 2.4s ease-out infinite}
+.pin::before{animation-delay:1.2s}
+@keyframes wave{from{transform:scale(.3);opacity:.8}to{transform:scale(1.6);opacity:0}}
+.map .lbl{position:absolute;left:52%;top:46%;transform:translate(36px,-84px);background:var(--card);padding:.6rem .9rem;border-radius:12px;font-size:.82rem;box-shadow:0 12px 30px -12px rgba(13,36,33,.35);white-space:nowrap}
+.map .lbl b{display:block;font-size:.9rem}
+.hours{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:2rem}
+.hours h3{font-size:1.4rem;margin-bottom:1rem}
+.hours table{width:100%;border-collapse:collapse;font-size:.93rem}
+.hours td{padding:.75rem 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hours tr.today td{color:var(--brand);font-weight:600}
+.hours .addr{margin-top:1.4rem;font-size:.92rem;color:var(--muted)}
+.hours .addr b{color:var(--ink);display:block}
+
+/* FAQ */
+.faq{max-width:820px;margin:0 auto}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:72px;padding:1rem 0}
+summary::-webkit-details-marker{display:none}
+summary i{width:32px;height:32px;border-radius:50%;background:var(--mint);flex:none;position:relative;transition:transform 300ms var(--ease-out),background-color 200ms ease}
+summary i::before,summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--brand)}
+summary i::after{transform:rotate(90deg)}
+details[open] summary i{transform:rotate(45deg);background-color:var(--accent-soft)}
+details p{color:var(--muted);padding-bottom:1.4rem;max-width:44rem}
+details[open] p{animation:faqin 400ms var(--ease-out)}
+@keyframes faqin{from{opacity:0;transform:translateY(-6px)}}
+
+/* CTA final */
+.final{background:var(--brand);color:#f4efe6;border-radius:36px;margin:0 2%;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.final h2{font-size:clamp(2.4rem,6vw,4.4rem);max-width:16ch;margin:1rem auto 1.4rem;color:#fff}
+.final h2 em,.final .eyebrow{color:var(--accent)}
+.final p{opacity:.8;max-width:34rem;margin:0 auto 2rem}
+.final .btn-primary{background:var(--accent);color:var(--ink)}
+.final .btn-primary::after{background:#fff}
+.final .btn-ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.final .cta{justify-content:center}
+.sunbg{position:absolute;left:50%;bottom:-60%;width:900px;max-width:150%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(232,168,124,.38),rgba(232,168,124,0) 60%);z-index:-1;will-change:transform}
+
+/* Footer */
+footer{background:var(--ink);color:#c9d6d3;padding:4.5rem 0 2rem;margin-top:5rem;overflow:hidden}
+.foot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.4fr;gap:2.4rem}
+footer .logo{color:#fff}footer .logo small{color:#8fa7a2}
+footer h4{color:#fff;font-size:.92rem;margin-bottom:1rem}
+footer ul{list-style:none;display:grid;gap:.6rem;font-size:.92rem}
+footer a{transition:color 200ms ease}
+@media (hover:hover){footer a:hover{color:var(--accent)}}
+.news{display:flex;gap:.5rem}
+.news input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff;flex:1}
+.news .btn{background:var(--accent);color:var(--ink);padding:0 1.1rem}
+.news-ok{font-size:.85rem;color:var(--accent);margin-top:.6rem;min-height:1.3em}
+.legal{border-top:1px solid rgba(255,255,255,.1);margin-top:3rem;padding-top:1.5rem;display:flex;justify-content:space-between;font-size:.82rem;color:#8fa7a2;flex-wrap:wrap;gap:1rem}
+.big-word{font-family:Fraunces,serif;font-size:clamp(5rem,20vw,16rem);line-height:.8;color:rgba(255,255,255,.05);text-align:center;margin-top:2rem;letter-spacing:-.04em;user-select:none}
+
+.wa{position:fixed;right:1.3rem;bottom:1.3rem;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 28px -8px rgba(0,0,0,.35);z-index:40;transition:transform 300ms var(--ease-out)}
+.wa:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){.wa:hover{transform:scale(1.07)}}
+
+/* Escalonamento: o atraso só vale na revelação (o JS zera depois) */
+.rv,.doc .ph{transition-delay:var(--d,0ms)}
+
+@media (max-width:1020px){
+  .hero-grid,.story,.book,.loc{grid-template-columns:minmax(0,1fr)}
+  .hero-art{max-width:440px;margin:1rem auto 0;width:100%}
+  .story-intro{position:static}
+  .grid3,.plans,.posts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .team,.jgrid,.stats .wrap,.bento,.foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .menu{position:fixed;inset:76px 0 auto 0;flex-direction:column;background:var(--bg);padding:1.4rem 4% 2rem;gap:.2rem;border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out),visibility 250ms}
+  .menu a{display:block;padding:.8rem 0;font-size:1.1rem}
   .menu.open{opacity:1;visibility:visible;transform:none}
   .burger{display:block}
-  .nav .btn{display:none}
-  .grid3,.quotes,form{grid-template-columns:1fr}
-  .f1{left:.5rem}.f2{right:.5rem}
-  .trust{gap:1.5rem}
+  .nav>.btn{display:none}
+  .grid3,.plans,.posts,form,.jgrid{grid-template-columns:minmax(0,1fr)}
+  .f1{left:-.4rem}.f2{right:-.4rem}.f3{display:none}
+  .quote{width:290px}
+  .cursor{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+@media (max-width:480px){
+  .team,.bento,.stats .wrap,.foot{grid-template-columns:minmax(0,1fr)}
+  .bento .tile.big,.bento .tile.wide{grid-column:auto}
+}
+
+/* Menos movimento: mantém fades, remove deslocamentos */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .loader{animation:fadeout 400ms ease 500ms forwards}.loader .sun,.loader p{animation:none;opacity:1}
+  @keyframes fadeout{to{opacity:0;visibility:hidden}}
+  .rv,.float,.split .w>span{transform:none!important}
+  .split .w>span{opacity:0;transition:opacity 600ms ease}.split.in .w>span{opacity:1}
+  .arch,.doc .ph{clip-path:none!important}.arch img{transform:none!important}
+  .track,.tq .row,.orbit,.plan.feat::before,.float>*,.bld .win,.pin::before,.pin::after,.pin .dot,.live::after{animation:none!important}
+  .tq{overflow-x:auto}
+  .tl-fill{transform:none!important}
+  .cursor{display:none}
+}
 </style>
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+  <svg viewBox="0 0 64 64"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#f4efe6"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#0f4c45"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/></svg>
+  <p>lumen</p>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
 <div class="progress" id="progress"></div>
 
 <header id="top">
   <div class="wrap nav">
-    <a href="#top" class="logo" aria-label="Clínica Lumen — início">
-      <svg class="mark" width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#0f4c45"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#f7f3ec"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/><path d="M6 58h52" stroke="#0f4c45" stroke-width="3" stroke-linecap="round"/></svg>
+    <a href="#top" class="logo" aria-label="Clínica Lumen, início">
+      <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#0f4c45"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#f7f3ec"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/><path d="M6 58h52" stroke="#0f4c45" stroke-width="3" stroke-linecap="round"/></svg>
       <span>lumen<small>Clínica integrada</small></span>
     </a>
     <ul class="menu" id="menu">
-      <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#servicos">Especialidades</a></li>
       <li><a href="#sobre">Sobre</a></li>
       <li><a href="#equipe">Equipe</a></li>
-      <li><a href="#depoimentos">Depoimentos</a></li>
-      <li><a href="#faq">Dúvidas</a></li>
+      <li><a href="#planos">Check-ups</a></li>
+      <li><a href="#contato">Contato</a></li>
     </ul>
     <a href="#agendar" class="btn btn-primary">Agendar consulta</a>
-    <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
 </header>
 
 <main>
-<section class="hero">
+<section class="hero" id="hero">
   <div class="wrap hero-grid">
-    <div class="rv">
-      <span class="eyebrow">Saúde integrada · desde 2012</span>
-      <h1 class="split">Cuidado que <em>enxerga</em> você por inteiro.</h1>
-      <p class="lead">Consultas, exames e acompanhamento contínuo com especialistas que conversam entre si. Menos espera, mais atenção.</p>
-      <div class="cta">
-        <a href="#agendar" class="btn btn-primary">Agendar agora →</a>
-        <a href="#servicos" class="btn btn-ghost">Conhecer especialidades</a>
+    <div>
+      <span class="eyebrow">Saúde integrada desde 2012</span>
+      <h1 data-split id="h1">Cuidado que <em>enxerga</em> você por inteiro.</h1>
+      <p class="lead rv">Consultas, exames e acompanhamento contínuo com especialistas que conversam entre si. Um prontuário, uma equipe, menos espera.</p>
+      <div class="cta rv" style="--d:100ms">
+        <a href="#agendar" class="btn btn-primary">Agendar consulta <span class="arr">→</span></a>
+        <a href="#servicos" class="btn btn-ghost">Ver especialidades</a>
       </div>
-      <div class="trust">
-        <div><b data-n="18" data-s="k+">18k+</b><span>pacientes atendidos</span></div>
-        <div><b data-n="24">24</b><span>especialistas</span></div>
-        <div><b>4,9★</b><span>avaliação média</span></div>
+      <div class="badges rv" style="--d:200ms">
+        <span><b>✓</b>Convênios e particular</span>
+        <span><b>✓</b>Teleconsulta</span>
+        <span><b>✓</b>Resultados em 24h</span>
       </div>
     </div>
-    <div class="hero-art rv" aria-hidden="true">
-      <div class="clip"><div class="rings"></div><div class="hero-doc" id="heroDoc"></div></div>
-      <div class="float f1"><i>📅</i><div><b>Consulta em 48h</b>agenda online</div></div>
-      <div class="float f2"><i>🩺</i><div><b>Prontuário único</b>todos os médicos</div></div>
-      <div class="float f3"><span class="avs" id="heroAvs"></span><div><b>Equipe disponível</b>agende ainda hoje</div></div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit"></div>
+      <div class="arch"><div class="px" id="px"><img src="img/hero.webp" alt="" width="900" height="900" fetchpriority="high"></div></div>
+      <div class="float f1"><span class="ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span><div><b>Consulta em 48h</b>agenda online</div></div>
+      <div class="float f2"><span class="ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h4"/></svg></span><div><b>Prontuário único</b>todos os médicos</div></div>
+      <div class="float f3"><span class="avs" id="heroAvs"></span><div><b style="display:flex;align-items:center;gap:.5rem"><span class="live"></span>Equipe disponível</b>horários para hoje</div></div>
     </div>
   </div>
 </section>
 
-<div class="marq" aria-hidden="true"><div class="track"><span>Cardiologia</span><i>✦</i><span>Clínica geral</span><i>✦</i><span>Exames</span><i>✦</i><span>Psicologia</span><i>✦</i><span>Dermatologia</span><i>✦</i><span>Nutrição</span><i>✦</i><span>Teleconsulta</span><i>✦</i><span>Check-up</span><i>✦</i><span>Cardiologia</span><i>✦</i><span>Clínica geral</span><i>✦</i><span>Exames</span><i>✦</i><span>Psicologia</span><i>✦</i><span>Dermatologia</span><i>✦</i><span>Nutrição</span><i>✦</i><span>Teleconsulta</span><i>✦</i><span>Check-up</span><i>✦</i></div></div>
+<div class="marq-wrap"><div class="marq" aria-hidden="true"><div class="track" id="track"></div></div></div>
 
 <section id="servicos">
   <div class="wrap">
-    <div class="head rv">
-      <div><span class="eyebrow">Especialidades</span><h2>Tudo o que sua saúde precisa, em um só lugar.</h2></div>
-      <p>Do check-up anual ao acompanhamento de condições crônicas, com equipe multidisciplinar.</p>
+    <div class="head">
+      <div><span class="eyebrow">Especialidades</span><h2 data-split>Tudo o que sua saúde precisa, <em>em um só lugar.</em></h2></div>
+      <p class="rv">Do check-up anual ao acompanhamento de condições crônicas, com equipe multidisciplinar e prontuário compartilhado.</p>
     </div>
-    <div class="grid3">
-      <article class="card rv"><div class="ico"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><h3>Cardiologia</h3><p>Check-up cardíaco, eletrocardiograma, MAPA e Holter com laudo rápido.</p></article>
-      <article class="card rv"><div class="ico"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21a9 9 0 0 1 18 0"/></svg></div><h3>Clínica geral</h3><p>Seu médico de referência, coordenando todo o cuidado em um prontuário único.</p></article>
-      <article class="card rv"><div class="ico"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3"/></svg></div><h3>Exames laboratoriais</h3><p>Coleta no local ou domiciliar, resultados digitais em até 24h.</p></article>
-      <article class="card rv"><div class="ico"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 21h6"/></svg></div><h3>Psicologia</h3><p>Atendimento presencial e online, terapia individual e de casal.</p></article>
-      <article class="card rv"><div class="ico"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22c4-3 7-7 7-11a7 7 0 0 0-14 0c0 4 3 8 7 11z"/><circle cx="12" cy="11" r="2.5"/></svg></div><h3>Dermatologia</h3><p>Clínica e estética, mapeamento de pintas e tratamentos personalizados.</p></article>
-      <article class="card rv"><div class="ico"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20c2-6 6-9 8-9s6 3 8 9M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/></svg></div><h3>Nutrição</h3><p>Plano alimentar sob medida, com bioimpedância e acompanhamento mensal.</p></article>
+    <div class="grid3" id="services"></div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat rv"><b data-n="18" data-s=" mil+">0</b><span>pacientes atendidos</span></div>
+    <div class="stat rv" style="--d:80ms"><b data-n="24">0</b><span>especialistas no corpo clínico</span></div>
+    <div class="stat rv" style="--d:160ms"><b data-n="12" data-s=" anos">0</b><span>cuidando da região</span></div>
+    <div class="stat rv" style="--d:240ms"><b data-n="48" data-s="h">0</b><span>prazo médio para consulta</span></div>
+  </div>
+</div>
+
+<section id="sobre">
+  <div class="wrap story">
+    <div class="story-intro">
+      <span class="eyebrow">Nossa história</span>
+      <h2 data-split>Uma porta aberta para <em>cuidar melhor.</em></h2>
+      <p class="rv">A Lumen nasceu da ideia de que ninguém deveria repetir sua história clínica a cada consulta. Por isso, todos os nossos especialistas trabalham em um prontuário único e se reúnem toda semana para discutir casos.</p>
+      <p class="rv">O nome vem do latim: <em>lumen</em>, luz. O arco da nossa marca é a porta por onde essa luz entra.</p>
+      <blockquote class="quote-big rv">“Medicina boa é aquela que tem tempo para ouvir.”<small>Dra. Helena Alves, diretora clínica</small></blockquote>
+    </div>
+    <div class="tlw" id="tl">
+      <div class="tl-fill" id="tlFill"></div>
+      <ol class="tl">
+        <li class="rv"><span class="yr">2012</span><h3>Primeiro consultório</h3><p>Dois médicos, uma sala e a ideia de atender sem pressa no centro da cidade.</p></li>
+        <li class="rv"><span class="yr">2016</span><h3>Nova sede e laboratório</h3><p>Mudamos para um prédio de três andares com laboratório próprio e coleta no mesmo dia.</p></li>
+        <li class="rv"><span class="yr">2020</span><h3>Teleconsulta</h3><p>Levamos a clínica geral, a psicologia e a nutrição para o atendimento online.</p></li>
+        <li class="rv"><span class="yr">2023</span><h3>Prontuário integrado</h3><p>Todos os especialistas passaram a compartilhar um só histórico, com acesso do paciente pelo celular.</p></li>
+        <li class="rv"><span class="yr">Hoje</span><h3>24 especialistas</h3><p>Seis áreas, mais de 18 mil pacientes e o mesmo cuidado do primeiro dia.</p></li>
+      </ol>
     </div>
   </div>
 </section>
 
-<section id="sobre" class="about">
-  <div class="wrap about-grid">
-    <div class="rv">
-      <span class="eyebrow">Como cuidamos</span>
-      <h2>Uma equipe. Um prontuário. Você no centro.</h2>
-      <p>Na Lumen, cada especialista enxerga seu histórico completo. Isso significa menos exames repetidos, diagnósticos mais precisos e um plano de cuidado que faz sentido.</p>
-      <p>Ambiente acolhedor, acessível e pensado para que você se sinta bem desde a recepção.</p>
+<section id="estrutura" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow">Estrutura</span><h2 data-split>Pensada para você <em>se sentir bem.</em></h2></div>
+      <p class="rv">Ambiente acolhedor, acessível e completo, para resolver o máximo possível em uma única visita.</p>
     </div>
-    <ol class="steps rv">
-      <li><b>Agende em minutos</b><span>Online, pelo WhatsApp ou telefone, 7 dias por semana.</span></li>
-      <li><b>Consulta sem pressa</b><span>Tempo de verdade para ouvir e examinar com atenção.</span></li>
-      <li><b>Plano integrado</b><span>Especialistas alinhados em um só plano para você.</span></li>
-      <li><b>Acompanhamento</b><span>Lembretes, retornos e resultados direto no seu celular.</span></li>
-    </ol>
+    <div class="bento">
+      <div class="tile big rv">
+        <div><h3 style="font-size:1.6rem;color:#fff">Três andares de cuidado</h3><p>Consultórios, laboratório e exames de imagem no mesmo endereço.</p></div>
+        <svg class="bld" viewBox="0 0 400 240" aria-hidden="true">
+          <rect x="70" y="40" width="260" height="200" rx="6" fill="#1b6b61"/>
+          <path d="M160 240v-70a40 40 0 0 1 80 0v70z" fill="#0d2421"/>
+          <circle cx="200" cy="222" r="10" fill="#e8a87c"/>
+          <g fill="#e8a87c"><rect class="win" x="95" y="62" width="40" height="30" rx="4"/><rect class="win" x="180" y="62" width="40" height="30" rx="4" style="animation-delay:-1s"/><rect class="win" x="265" y="62" width="40" height="30" rx="4" style="animation-delay:-2.5s"/><rect class="win" x="95" y="112" width="40" height="30" rx="4" style="animation-delay:-3.5s"/><rect class="win" x="265" y="112" width="40" height="30" rx="4" style="animation-delay:-1.8s"/><rect class="win" x="95" y="170" width="40" height="30" rx="4" style="animation-delay:-4.2s"/><rect class="win" x="265" y="170" width="40" height="30" rx="4" style="animation-delay:-.6s"/></g>
+          <rect x="180" y="112" width="40" height="30" rx="4" fill="#f4efe6" opacity=".9"/><path d="M200 119v16M192 127h16" stroke="#0f4c45" stroke-width="4" stroke-linecap="round"/>
+          <path d="M50 240h300" stroke="#f4efe6" stroke-opacity=".3" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="tile rv" style="--d:80ms"><div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3"/></svg></div><h3>Laboratório próprio</h3><p>Coleta sem agendamento, das 7h às 11h.</p></div>
+      <div class="tile warm rv" style="--d:160ms"><div class="ico" style="background:#fff"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M10 22l1-8H8l1-5h6M14 14a4 4 0 1 0 4 4"/></svg></div><h3>Acessibilidade total</h3><p>Rampas, elevador e banheiros adaptados.</p></div>
+      <div class="tile rv" style="--d:80ms"><div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></div><h3>Estacionamento</h3><p>Vagas cobertas gratuitas para pacientes.</p></div>
+      <div class="tile rv" style="--d:160ms"><div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>App do paciente</h3><p>Agenda, resultados e receitas no celular.</p></div>
+      <div class="tile wide rv"><div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></svg></div><h3>Espaço família</h3><p>Brinquedoteca supervisionada e sala de amamentação, para você ser atendido com tranquilidade.</p></div>
+      <div class="tile warm wide rv" style="--d:80ms"><div class="ico" style="background:#fff"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div><h3>Exames de imagem</h3><p>Ultrassom, eletrocardiograma, MAPA e Holter com laudo em até 48 horas.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="journey" id="jornada">
+  <div class="wrap">
+    <span class="eyebrow">Sua primeira consulta</span>
+    <h2 data-split style="margin-top:.7rem;max-width:40rem;color:#fff">Do agendamento ao retorno, <em>sem complicação.</em></h2>
+    <div class="jgrid">
+      <div class="step rv"><h3>Agende</h3><p>Pelo site, WhatsApp ou telefone, sete dias por semana.</p><span class="t">2 minutos</span></div>
+      <div class="step rv" style="--d:80ms"><h3>Chegue tranquilo</h3><p>Check-in pelo app e recepção sem filas.</p><span class="t">Sem espera</span></div>
+      <div class="step rv" style="--d:160ms"><h3>Consulta sem pressa</h3><p>Tempo de verdade para ouvir, examinar e explicar.</p><span class="t">40 minutos</span></div>
+      <div class="step rv" style="--d:240ms"><h3>Plano e retorno</h3><p>Plano de cuidado no celular e lembrete do retorno.</p><span class="t">Acompanhamento</span></div>
+    </div>
   </div>
 </section>
 
 <section id="equipe">
   <div class="wrap">
-    <div class="head rv">
-      <div><span class="eyebrow">Corpo clínico</span><h2>Especialistas que você vai querer indicar.</h2></div>
-      <p>Profissionais com formação nas principais instituições do país e atualização constante.</p>
+    <div class="head">
+      <div><span class="eyebrow">Corpo clínico</span><h2 data-split>Especialistas que você <em>vai querer indicar.</em></h2></div>
+      <p class="rv">Profissionais com formação nas principais instituições do país e atualização constante.</p>
     </div>
     <div class="team" id="team"></div>
   </div>
 </section>
 
-<section id="depoimentos" style="padding-top:0">
+<section id="planos" style="padding-top:0">
   <div class="wrap">
-    <div class="head rv"><div><span class="eyebrow">Depoimentos</span><h2>Quem cuida com a gente, volta.</h2></div></div>
-    <div class="quotes">
-      <figure class="quote rv"><p>“Pela primeira vez senti que o médico tinha tempo para mim. Atendimento impecável do início ao fim.”</p><figcaption><div class="stars">★★★★★</div><span class="qa" data-q="0"></span><small>Mariana P. · paciente há 3 anos</small></figcaption></figure>
-      <figure class="quote rv"><p>“Fiz todos os exames no mesmo dia e o resultado já estava no app. Prático demais.”</p><figcaption><div class="stars">★★★★★</div><span class="qa" data-q="1"></span><small>Carlos E. · check-up</small></figcaption></figure>
-      <figure class="quote rv"><p>“A equipe conversa entre si. Minha nutricionista sabia exatamente o que o cardiologista pediu.”</p><figcaption><div class="stars">★★★★★</div><span class="qa" data-q="2"></span><small>Juliana R. · acompanhamento</small></figcaption></figure>
+    <div class="head">
+      <div><span class="eyebrow">Check-ups</span><h2 data-split>Prevenção com <em>preço claro.</em></h2></div>
+      <p class="rv">Pacotes completos, feitos em uma manhã, com retorno incluso para conversar sobre os resultados.</p>
     </div>
+    <div class="plans">
+      <div class="plan rv"><h3>Essencial</h3><p>Para quem quer começar a se cuidar.</p><div class="price">R$ 390 <small>à vista</small></div><ul><li>Consulta com clínico geral</li><li>Hemograma e glicemia</li><li>Colesterol e triglicerídeos</li><li>Retorno em 15 dias</li></ul><a href="#agendar" data-esp="Check-up" class="btn btn-ghost">Escolher Essencial</a></div>
+      <div class="plan feat rv" style="--d:80ms"><span class="tag">Mais escolhido</span><h3>Completo</h3><p>O check-up anual recomendado para adultos.</p><div class="price">R$ 790 <small>ou 3x</small></div><ul><li>Tudo do Essencial</li><li>Avaliação cardiológica e eletro</li><li>Função renal, hepática e tireoide</li><li>Consulta com nutricionista</li></ul><a href="#agendar" data-esp="Check-up" class="btn btn-primary">Escolher Completo <span class="arr">→</span></a></div>
+      <div class="plan rv" style="--d:160ms"><h3>Executivo</h3><p>Avaliação ampla em uma única manhã.</p><div class="price">R$ 1.490 <small>ou 6x</small></div><ul><li>Tudo do Completo</li><li>Teste ergométrico e ultrassom</li><li>Avaliação dermatológica</li><li>Relatório integrado da equipe</li></ul><a href="#agendar" data-esp="Check-up" class="btn btn-ghost">Escolher Executivo</a></div>
+    </div>
+    <p class="note">Valores ilustrativos deste projeto conceitual.</p>
+  </div>
+</section>
+
+<section id="depoimentos" style="padding-top:0">
+  <div class="wrap head" style="margin-bottom:2.4rem">
+    <div><span class="eyebrow">Depoimentos</span><h2 data-split>Quem cuida com a gente, <em>volta.</em></h2></div>
+  </div>
+  <div class="tq" id="tq"></div>
+  <div class="rating rv"><span class="stars">★★★★★</span><b>4,9</b><span>média de 1.200 avaliações</span></div>
+</section>
+
+<section id="dicas" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow">Dicas de saúde</span><h2 data-split>Informação boa <em>também é cuidado.</em></h2></div>
+      <a href="#dicas" class="btn btn-ghost rv">Ver todos os artigos</a>
+    </div>
+    <div class="posts" id="posts"></div>
   </div>
 </section>
 
 <section id="agendar" style="padding-top:0">
-  <div class="wrap book rv">
+  <div class="wrap book">
     <div class="info">
       <span class="eyebrow">Agendamento</span>
-      <h2 style="color:var(--ink)">Marque sua consulta.</h2>
-      <p>Preencha e nossa equipe confirma o horário em até 2 horas úteis.</p>
+      <h2 data-split style="color:var(--ink)">Marque sua <em>consulta.</em></h2>
+      <p class="rv">Preencha e nossa equipe confirma o horário em até 2 horas úteis, pelo WhatsApp.</p>
       <ul>
-        <li>📍<div><b>Endereço</b>Av. das Palmeiras, 1200 — Centro</div></li>
-        <li>🕒<div><b>Horário</b>Seg a sex 7h–20h · Sáb 8h–14h</div></li>
-        <li>📞<div><b>Telefone</b>(11) 4000-0000</div></li>
+        <li class="rv"><span class="ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Endereço</b>Av. das Palmeiras, 1200, Centro</div></li>
+        <li class="rv" style="--d:60ms"><span class="ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Horário</b>Seg a sex 7h–20h · Sáb 8h–14h</div></li>
+        <li class="rv" style="--d:120ms"><span class="ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><div><b>Telefone</b>(11) 4000-0000</div></li>
       </ul>
     </div>
-    <form id="form">
-      <label>Nome completo<input required name="nome" autocomplete="name"></label>
-      <label>Telefone<input required name="tel" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
-      <label>Especialidade
-        <select name="esp" required><option value="">Selecione</option><option>Cardiologia</option><option>Clínica geral</option><option>Exames</option><option>Psicologia</option><option>Dermatologia</option><option>Nutrição</option></select>
-      </label>
-      <label>Data preferida<input type="date" name="data" required></label>
-      <label class="full">Observações<textarea name="obs" rows="3" placeholder="Conte brevemente o motivo da consulta (opcional)"></textarea></label>
-      <button class="btn btn-primary" type="submit">Solicitar agendamento</button>
-      <div class="ok" id="ok" role="status">✓ Recebemos sua solicitação! Entraremos em contato em breve.</div>
+    <form id="form" novalidate>
+      <label>Nome completo<input required name="nome" id="f-nome" autocomplete="name"></label>
+      <label>Telefone<input required name="tel" id="f-tel" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+      <label>Especialidade<select name="esp" id="f-esp" required><option value="">Selecione</option></select></label>
+      <label>Data preferida<input type="date" name="data" id="f-data" required></label>
+      <div class="full" style="display:grid;gap:.5rem"><span style="font-size:.85rem;font-weight:500">Período</span>
+        <div class="chips"><label><input type="radio" name="per" value="Manhã" checked><span>Manhã</span></label><label><input type="radio" name="per" value="Tarde"><span>Tarde</span></label><label><input type="radio" name="per" value="Noite"><span>Noite</span></label><label><input type="radio" name="per" value="Teleconsulta"><span>Teleconsulta</span></label></div>
+      </div>
+      <label class="full">Observações<textarea name="obs" id="f-obs" rows="3" placeholder="Conte brevemente o motivo da consulta (opcional)"></textarea></label>
+      <button class="btn btn-primary" type="submit">Solicitar agendamento <span class="arr">→</span></button>
+      <div class="ok" id="ok" role="status" aria-live="polite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="okText">Recebemos sua solicitação.</span></div>
     </form>
+  </div>
+</section>
+
+<section id="contato" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><div><span class="eyebrow">Como chegar</span><h2 data-split>Fácil de chegar, <em>bom de voltar.</em></h2></div></div>
+    <div class="loc">
+      <div class="map rv" role="img" aria-label="Mapa ilustrativo da localização da clínica">
+        <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="600" height="400" fill="#e9e4da"/>
+          <path d="M-20 300C120 260 200 330 340 290S560 250 640 280v140H-20z" fill="#cfe0dc"/>
+          <rect x="40" y="40" width="150" height="110" rx="14" fill="#d5e3c9"/>
+          <rect x="430" y="60" width="130" height="90" rx="14" fill="#d5e3c9"/>
+          <g stroke="#fff" stroke-linecap="round"><path d="M0 190h600" stroke-width="22"/><path d="M310 0v400" stroke-width="18"/><path d="M0 70l600 90" stroke-width="10"/><path d="M450 0l-60 400" stroke-width="10"/><path d="M120 0v400" stroke-width="8"/></g>
+          <path d="M0 190h600" stroke="#e8a87c" stroke-width="2" stroke-dasharray="10 12"/>
+          <g fill="#ddd5c6"><rect x="140" y="215" width="70" height="50" rx="6"/><rect x="330" y="210" width="50" height="40" rx="6"/><rect x="200" y="90" width="90" height="70" rx="6"/><rect x="470" y="210" width="80" height="50" rx="6"/><rect x="335" y="95" width="60" height="70" rx="6"/></g>
+        </svg>
+        <div class="pin"><div class="dot"><i></i></div></div>
+        <div class="lbl"><b>Clínica Lumen</b>Av. das Palmeiras, 1200</div>
+      </div>
+      <div class="hours rv" style="--d:100ms">
+        <h3>Horários</h3>
+        <table><tbody id="hours"></tbody></table>
+        <p class="addr"><b>Av. das Palmeiras, 1200, Centro</b>A 400 m da estação Central. Estacionamento coberto gratuito.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="faq" style="padding-top:0">
   <div class="wrap faq">
-    <div class="rv" style="text-align:center;margin-bottom:2rem"><span class="eyebrow">Dúvidas frequentes</span><h2 style="font-size:clamp(2rem,4vw,2.8rem);margin-top:.6rem">Perguntas comuns</h2></div>
-    <details class="rv"><summary>Vocês atendem convênios?</summary><p>Sim, trabalhamos com os principais planos de saúde e também oferecemos valores acessíveis para atendimento particular.</p></details>
-    <details class="rv"><summary>Posso fazer consulta online?</summary><p>Sim. Clínica geral, psicologia e nutrição estão disponíveis por teleconsulta.</p></details>
-    <details class="rv"><summary>Como recebo os resultados dos exames?</summary><p>Os resultados ficam disponíveis no portal do paciente e são enviados por WhatsApp assim que liberados.</p></details>
-    <details class="rv"><summary>Preciso de encaminhamento para especialista?</summary><p>Não para atendimento particular. Para convênios, depende das regras do seu plano.</p></details>
+    <div style="text-align:center;margin-bottom:1.6rem"><span class="eyebrow">Dúvidas frequentes</span><h2 data-split style="margin-top:.7rem">Perguntas <em>comuns</em></h2></div>
+    <div id="faqList"></div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="sunbg" id="sunbg"></div>
+  <div class="wrap">
+    <span class="eyebrow">Comece hoje</span>
+    <h2 data-split>Sua saúde merece <em>atenção inteira.</em></h2>
+    <p class="rv">Agende sua consulta em dois minutos. Nossa equipe confirma pelo WhatsApp.</p>
+    <div class="cta rv"><a href="#agendar" class="btn btn-primary">Agendar consulta <span class="arr">→</span></a><a href="#contato" class="btn btn-ghost">Como chegar</a></div>
   </div>
 </section>
 </main>
@@ -349,14 +663,19 @@ footer a:hover{color:var(--accent)}
   <div class="wrap">
     <div class="foot">
       <div>
-        <a href="#top" class="logo"><svg class="mark" width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#f4efe6"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#0d2421"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/><path d="M6 58h52" stroke="#f4efe6" stroke-width="3" stroke-linecap="round"/></svg><span>lumen<small>Clínica integrada</small></span></a>
-        <p style="margin-top:1rem;font-size:.92rem;max-width:18rem">Saúde integrada com cuidado humano.</p>
+        <a href="#top" class="logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 58V30a22 22 0 0 1 44 0v28z" fill="#f4efe6"/><path d="M21 58V33a11 11 0 0 1 22 0v25z" fill="#0d2421"/><circle class="sun" cx="32" cy="50" r="7" fill="#e8a87c"/></svg><span>lumen<small>Clínica integrada</small></span></a>
+        <p style="margin-top:1rem;font-size:.92rem;max-width:19rem">Saúde integrada com cuidado humano, desde 2012.</p>
       </div>
-      <div><h4>Clínica</h4><ul><li><a href="#sobre">Sobre</a></li><li><a href="#equipe">Equipe</a></li><li><a href="#depoimentos">Depoimentos</a></li></ul></div>
-      <div><h4>Atendimento</h4><ul><li><a href="#servicos">Especialidades</a></li><li><a href="#agendar">Agendar</a></li><li><a href="#faq">Dúvidas</a></li></ul></div>
-      <div><h4>Contato</h4><ul><li>(11) 4000-0000</li><li>contato@clinicalumen.com.br</li><li>Av. das Palmeiras, 1200</li></ul></div>
+      <div><h4>Clínica</h4><ul><li><a href="#sobre">Nossa história</a></li><li><a href="#estrutura">Estrutura</a></li><li><a href="#equipe">Equipe</a></li><li><a href="#dicas">Dicas de saúde</a></li></ul></div>
+      <div><h4>Atendimento</h4><ul><li><a href="#servicos">Especialidades</a></li><li><a href="#planos">Check-ups</a></li><li><a href="#agendar">Agendar</a></li><li><a href="#faq">Dúvidas</a></li></ul></div>
+      <div><h4>Receba dicas de saúde</h4>
+        <form class="news" id="news" novalidate><input type="email" id="n-mail" placeholder="seu@email.com" aria-label="Seu e-mail"><button class="btn" type="submit">Assinar</button></form>
+        <p class="news-ok" id="newsOk" aria-live="polite"></p>
+        <ul style="margin-top:.6rem"><li>(11) 4000-0000</li><li>contato@clinicalumen.com.br</li></ul>
+      </div>
     </div>
-    <div class="legal"><span>© 2026 Clínica Lumen · Responsável técnico: CRM 000000</span><span>Projeto conceitual · Design &amp; desenvolvimento JAZZBIT</span></div>
+    <div class="legal"><span>© 2026 Clínica Lumen · Responsável técnica: Dra. Helena Alves, CRM 000000</span><span>Projeto conceitual · Design e desenvolvimento JAZZBIT</span></div>
+    <div class="big-word" aria-hidden="true">lumen</div>
   </div>
 </footer>
 
@@ -366,42 +685,132 @@ footer a:hover{color:var(--accent)}
 
 <script>
 {
-// ---------- Equipe
-const DOCS=[
- {n:'Dra. Helena Alves',e:'Cardiologia',c:'CRM-SP 000000',g:'linear-gradient(160deg,#cfe3df,#9cc4bc)',f:'helena'},
- {n:'Dr. Rafael Moura',e:'Clínica geral',c:'CRM-SP 000000',g:'linear-gradient(160deg,#f6d8c2,#e8a87c)',f:'rafael'},
- {n:'Dra. Lívia Costa',e:'Dermatologia',c:'CRM-SP 000000',g:'linear-gradient(160deg,#e6dccd,#c9b79c)',f:'livia'},
- {n:'Tiago Santos',e:'Psicologia',c:'CRP 00/00000',g:'linear-gradient(160deg,#d6e2e0,#8fb0aa)',f:'tiago'}
-];
-document.getElementById('team').innerHTML=DOCS.map(d=>`<article class="doc rv"><div class="ph" style="--g:${d.g}"><img src="img/${d.f}.webp" alt="${d.n}, ${d.e}" loading="lazy" width="700" height="700"></div><div><h3>${d.n}</h3><p>${d.e}</p><span class="crm">${d.c}</span></div></article>`).join('');
-document.getElementById('heroDoc').innerHTML='<img src="img/hero.webp" alt="Médica da Clínica Lumen" width="900" height="900" fetchpriority="high">';
-document.getElementById('heroAvs').innerHTML=DOCS.map(d=>`<img src="img/${d.f}.webp" alt="">`).join('');
-document.querySelectorAll('.qa').forEach(e=>{e.textContent=e.nextElementSibling.textContent.split(' ').slice(0,2).map(w=>w[0]).join('')});
-const h=document.querySelector('header');
-addEventListener('scroll',()=>h.classList.toggle('scrolled',scrollY>10),{passive:true});
-const b=document.getElementById('burger'),m=document.getElementById('menu');
-b.onclick=()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)};
-m.querySelectorAll('a').forEach(a=>a.onclick=()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
-const d=document.querySelector('input[type=date]');d.min=new Date().toISOString().split('T')[0];
-document.getElementById('form').onsubmit=e=>{e.preventDefault();document.getElementById('ok').style.display='block';e.target.reset()};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const SEEN=document.documentElement.classList.contains('seen');
 
-// ---------- Animações
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,FINE=matchMedia('(pointer:fine)').matches;
-document.querySelectorAll('.split').forEach(h=>{h.innerHTML=h.innerHTML.split(/(<em>.*?<\/em>|\s+)/).filter(t=>t&&t.trim()).map((t,i)=>`<span class="w"><span style="transition-delay:${i*80}ms">${t}</span></span>`).join(' ');requestAnimationFrame(()=>setTimeout(()=>h.classList.add('in'),150))});
-const cnt=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cnt.unobserve(e.target);const b=e.target,n=+b.dataset.n,s=b.dataset.s||'';if(RM)return;const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/1600),v=1-Math.pow(1-k,4);b.textContent=Math.round(n*v)+s;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),{threshold:.6});
-document.querySelectorAll('[data-n]').forEach(b=>cnt.observe(b));
+/* ---------- Conteúdo ---------- */
+const I=p=>`<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${p}</svg>`;
+const SERV=[
+ {n:'Cardiologia',i:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',d:'Prevenção e tratamento de doenças do coração, com exames no mesmo dia.',l:['Eletrocardiograma','MAPA e Holter 24h','Teste ergométrico']},
+ {n:'Clínica geral',i:'<circle cx="12" cy="8" r="5"/><path d="M3 21a9 9 0 0 1 18 0"/>',d:'Seu médico de referência, que coordena todo o cuidado no prontuário único.',l:['Check-up anual','Doenças crônicas','Teleconsulta']},
+ {n:'Exames',i:'<path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3"/>',d:'Laboratório próprio com coleta no local ou em casa e resultado digital.',l:['Coleta sem agendamento','Coleta domiciliar','Resultados em 24h']},
+ {n:'Psicologia',i:'<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 21h6"/>',d:'Escuta acolhedora para ansiedade, luto, relacionamentos e autoconhecimento.',l:['Terapia individual','Terapia de casal','Presencial ou online']},
+ {n:'Dermatologia',i:'<path d="M12 22c4-3 7-7 7-11a7 7 0 0 0-14 0c0 4 3 8 7 11z"/><circle cx="12" cy="11" r="2.5"/>',d:'Cuidado clínico e estético da pele, cabelos e unhas.',l:['Mapeamento de pintas','Acne e rosácea','Tratamentos estéticos']},
+ {n:'Nutrição',i:'<path d="M12 21c-5 0-8-4-8-9 0-3 2-5 4-5 1.5 0 2.5 1 4 1s2.5-1 4-1c2 0 4 2 4 5 0 5-3 9-8 9z"/><path d="M12 8c0-3 1-5 3-6"/>',d:'Plano alimentar sob medida, sem dietas da moda, com acompanhamento mensal.',l:['Bioimpedância','Nutrição esportiva','Reeducação alimentar']}
+];
+$('#services').innerHTML=SERV.map((s,i)=>`<article class="card rv" style="--d:${(i%3)*80}ms"><div class="ico">${I(s.i)}</div><h3>${s.n}</h3><p>${s.d}</p><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul><a href="#agendar" class="more" data-esp="${s.n}">Agendar ${s.n.toLowerCase()} <span class="arr">→</span></a></article>`).join('');
+$('#f-esp').innerHTML+=[...SERV.map(s=>s.n),'Check-up'].map(n=>`<option>${n}</option>`).join('');
+const words=[...SERV.map(s=>s.n),'Teleconsulta','Check-up','Laboratório próprio'];
+$('#track').innerHTML=[...words,...words].map(t=>`<span>${t}</span><i>✦</i>`).join('');
+
+const DOCS=[
+ {n:'Dra. Helena Alves',e:'Cardiologia',c:'CRM-SP 000000',f:'helena',b:'Diretora clínica, com 18 anos de experiência em prevenção cardiovascular.',a:'Seg, Qua e Sex'},
+ {n:'Dr. Rafael Moura',e:'Clínica geral',c:'CRM-SP 000000',f:'rafael',b:'Médico de família, cuida do paciente como um todo e coordena a equipe.',a:'Seg a Sex'},
+ {n:'Dra. Lívia Costa',e:'Dermatologia',c:'CRM-SP 000000',f:'livia',b:'Dermatologia clínica e estética, com foco em diagnóstico precoce.',a:'Ter e Qui'},
+ {n:'Tiago Santos',e:'Psicologia',c:'CRP 00/00000',f:'tiago',b:'Psicólogo clínico, atende adultos e casais presencialmente e online.',a:'Seg a Sáb'}
+];
+$('#team').innerHTML=DOCS.map((d,i)=>`<article class="doc rv" style="--d:${i*90}ms"><div class="ph"><img src="img/${d.f}.webp" alt="${d.n}, ${d.e}" loading="lazy" width="700" height="700"><div class="ov"><span>Atende <b>${d.a}</b></span><a href="#agendar" data-esp="${d.e}" class="more" style="margin:0;min-height:0">Agendar →</a></div></div><div class="body"><h3>${d.n}</h3><p class="sp">${d.e}</p><p class="bio">${d.b}</p><span class="crm">${d.c}</span></div></article>`).join('');
+$('#heroAvs').innerHTML=DOCS.map(d=>`<img src="img/${d.f}.webp" alt="">`).join('');
+
+const Q=[
+ ['Pela primeira vez senti que o médico tinha tempo para mim. Atendimento impecável do início ao fim.','Mariana P.','paciente há 3 anos'],
+ ['Fiz todos os exames no mesmo dia e o resultado já estava no app. Prático demais.','Carlos E.','check-up completo'],
+ ['A equipe conversa entre si. Minha nutricionista sabia exatamente o que o cardiologista pediu.','Juliana R.','acompanhamento'],
+ ['Levei minha mãe e fomos tratadas com um carinho raro. A acessibilidade faz diferença.','Beatriz L.','cardiologia'],
+ ['A teleconsulta funcionou muito bem. Recebi a receita no celular minutos depois.','Paulo H.','teleconsulta'],
+ ['Encontrei na terapia um espaço seguro para falar. Recomendo de olhos fechados.','Renata S.','psicologia']
+];
+const qcard=q=>`<figure class="quote"><span class="stars">★★★★★</span><p>“${q[0]}”</p><figcaption class="who"><span class="qa">${q[1].split(' ').map(w=>w[0]).join('')}</span><span><b>${q[1]}</b>${q[2]}</span></figcaption></figure>`;
+const rowB=Q.slice(3).concat(Q.slice(0,3));
+$('#tq').innerHTML=`<div class="row">${[...Q,...Q].map(qcard).join('')}</div><div class="row rev">${[...rowB,...rowB].map(qcard).join('')}</div>`;
+
+const P=[
+ {t:'Prevenção',h:'Check-up anual: quais exames fazer em cada idade',p:'Um guia simples para saber o que pedir ao seu médico aos 20, 40 e 60 anos.',m:'6 min',g:'linear-gradient(140deg,#1b6b61,#0f4c45)',i:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>'},
+ {t:'Saúde mental',h:'Ansiedade no trabalho: sinais de que é hora de pedir ajuda',p:'Quando o cansaço deixa de ser normal e como a terapia pode ajudar.',m:'5 min',g:'linear-gradient(140deg,#e8a87c,#c97a4f)',i:'<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 21h6"/>'},
+ {t:'Pele',h:'Protetor solar no inverno: por que ele continua essencial',p:'Os raios UVA atravessam nuvens e janelas. Entenda como se proteger.',m:'4 min',g:'linear-gradient(140deg,#9a7b5f,#6b513b)',i:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'}
+];
+$('#posts').innerHTML=P.map((p,i)=>`<a href="#dicas" class="post rv" style="--d:${i*80}ms"><div class="th"><div style="background:${p.g}">${I(p.i)}</div></div><div class="meta"><span>${p.t}</span><span>${p.m} de leitura</span></div><h3>${p.h}</h3><p>${p.p}</p></a>`).join('');
+
+const H=[['Domingo','Fechado'],['Segunda','7h – 20h'],['Terça','7h – 20h'],['Quarta','7h – 20h'],['Quinta','7h – 20h'],['Sexta','7h – 20h'],['Sábado','8h – 14h']];
+const today=new Date().getDay();
+$('#hours').innerHTML=[1,2,3,4,5,6,0].map(d=>`<tr${d===today?' class="today"':''}><td>${H[d][0]}${d===today?' · hoje':''}</td><td>${H[d][1]}</td></tr>`).join('');
+
+const FQ=[
+ ['Vocês atendem convênios?','Sim. Trabalhamos com os principais planos de saúde e também oferecemos valores acessíveis no particular. Consulte a lista completa pelo WhatsApp.'],
+ ['Posso fazer consulta online?','Sim. Clínica geral, psicologia e nutrição estão disponíveis por teleconsulta, com receita digital.'],
+ ['Como recebo os resultados dos exames?','Os resultados ficam no app do paciente e são enviados por WhatsApp assim que liberados, normalmente em até 24 horas.'],
+ ['Preciso de encaminhamento para especialista?','Não no particular. Para convênios, depende das regras do seu plano.'],
+ ['Posso remarcar ou cancelar?','Sim, sem custo, até 12 horas antes da consulta, pelo app ou pelo WhatsApp.'],
+ ['Há coleta de exames em casa?','Sim. A coleta domiciliar atende toda a região central, de segunda a sábado.']
+];
+$('#faqList').innerHTML=FQ.map((f,i)=>`<details class="rv" style="--d:${i*50}ms"><summary>${f[0]}<i aria-hidden="true"></i></summary><p>${f[1]}</p></details>`).join('');
+
+/* ---------- Títulos palavra por palavra ---------- */
+$$('[data-split]').forEach(h=>{
+  let k=0;const w=t=>`<span class="w"><span style="transition-delay:${k++*70}ms">${t}</span></span>`;
+  const part=(txt,em)=>txt.split(/(\s+)/).map(t=>t.trim()?w(em?`<em>${t}</em>`:t):t).join('');
+  h.innerHTML=[...h.childNodes].map(n=>n.nodeType===3?part(n.textContent,false):part(n.textContent,true)).join('');
+  h.classList.add('split');
+});
+
+/* ---------- Revelação ---------- */
+const reveal=el=>{el.classList.add('in');setTimeout(()=>el.style.setProperty('--d','0ms'),1600)};
+setTimeout(()=>{$('#hero').classList.add('go');$('#h1').classList.add('in');$$('.hero .rv').forEach(reveal)},SEEN||RM?80:1500);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){reveal(e.target);io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+$$('.rv,[data-split]').forEach(el=>{if(!el.closest('.hero'))io.observe(el)});
+
+/* ---------- Contadores ---------- */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const b=e.target,n=+b.dataset.n,s=b.dataset.s||'';
+  if(RM){b.textContent=n+s;return}const t0=performance.now();
+  const tick=t=>{const k=Math.min(1,(t-t0)/1800);b.textContent=Math.round(n*(1-Math.pow(1-k,4)))+s;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),{threshold:.6});
+$$('[data-n]').forEach(b=>cio.observe(b));
+
+/* ---------- Menu mobile ---------- */
+const bg=$('#burger'),mn=$('#menu');
+bg.addEventListener('click',()=>{const o=mn.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
+mn.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mn.classList.remove('open');bg.setAttribute('aria-expanded','false')}));
+
+/* ---------- Especialidade pré-selecionada ---------- */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-esp]');if(a)$('#f-esp').value=a.dataset.esp});
+
+/* ---------- Formulários ---------- */
+const d0=new Date(),pad=x=>String(x).padStart(2,'0');
+$('#f-data').min=`${d0.getFullYear()}-${pad(d0.getMonth()+1)}-${pad(d0.getDate())}`;
+const ok=$('#ok');
+$('#form').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  const bad=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());
+  if(bad){bad.focus();if(!RM)bad.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:300,easing:'ease-out'});return}
+  $('#okText').textContent=`Obrigado, ${f.nome.value.trim().split(' ')[0]}! Vamos confirmar seu horário de ${f.esp.value.toLowerCase()} (${f.per.value.toLowerCase()}) pelo WhatsApp.`;
+  ok.classList.remove('show');void ok.offsetWidth;ok.classList.add('show');f.reset();
+});
+$('#news').addEventListener('submit',e=>{e.preventDefault();const m=$('#n-mail'),v=/\S+@\S+\.\S+/.test(m.value);$('#newsOk').textContent=v?'Pronto! Você vai receber nossas dicas.':'Digite um e-mail válido.';if(v)m.value=''});
+
+/* ---------- Mouse ---------- */
 if(FINE&&!RM){
- document.querySelectorAll('.btn').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});el.addEventListener('pointerleave',()=>el.style.transform='')});
- document.querySelectorAll('.card').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));
+  $$('.btn').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.2}px,${(e.clientY-r.top-r.height/2)*.3}px)`});el.addEventListener('pointerleave',()=>{el.style.transform=''})});
+  $$('.card').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));
+  const c=$('#cursor');let x=-100,y=-100,cx=-100,cy=-100,run=false;
+  const loop=()=>{cx+=(x-cx)*.2;cy+=(y-cy)*.2;c.style.transform=`translate3d(${cx}px,${cy}px,0)`;if(Math.abs(x-cx)+Math.abs(y-cy)>.3)requestAnimationFrame(loop);else run=false};
+  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c.style.opacity=1;if(!run){run=true;requestAnimationFrame(loop)}},{passive:true});
+  document.addEventListener('pointerleave',()=>{c.style.opacity=0});
+  document.addEventListener('pointerover',e=>c.classList.toggle('big',!!e.target.closest('a,button,summary,.chips span')));
 }
-const pr=document.getElementById('progress'),hd=document.getElementById('heroDoc'),ab=document.querySelector('.about');
-let ticking=false;
-function onScroll(){ticking=false;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;pr.style.transform=`scaleX(${y/max})`;if(RM)return;
- hd.style.transform=`translateY(${Math.min(y*.12,80)}px)`;
- const r=ab.getBoundingClientRect(),k=Math.max(0,Math.min(1,1-(r.top/innerHeight)));ab.style.setProperty('--ci',(6-6*k)+'%');}
-addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+
+/* ---------- Rolagem ---------- */
+const pr=$('#progress'),hdr=$('header'),tl=$('#tl'),tf=$('#tlFill'),sun=$('#sunbg'),px=$('#px');
+let lastY=scrollY,ticking=false;
+const onScroll=()=>{ticking=false;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  pr.style.transform=`scaleX(${max>0?y/max:0})`;
+  hdr.classList.toggle('scrolled',y>10);
+  hdr.classList.toggle('hide',y>lastY&&y>400&&!mn.classList.contains('open'));lastY=y;
+  if(RM)return;
+  const r=tl.getBoundingClientRect();tf.style.transform=`scaleY(${Math.max(0,Math.min(1,(innerHeight*.6-r.top)/r.height))})`;
+  const s=sun.parentElement.getBoundingClientRect();if(s.top<innerHeight&&s.bottom>0)sun.style.transform=`translate(-50%,${Math.max(-160,(s.top-innerHeight)*.3)}px)`;
+  if(y<innerHeight)px.style.transform=`translateY(${y*.1}px)`;
+};
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+onScroll();
 }
 </script>
 </body>
