@@ -165,7 +165,7 @@ function UserForm({ actor, user, onClose }: { actor: PublicUser; user?: PublicUs
         <Field label="Nome">
           <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
         </Field>
-        <Field label="Usuário (login)" hint="Sem espaços. Ex.: joao.madeireira">
+        <Field label="Usuário (login)" hint="O que a pessoa digita para entrar. Ex.: primo ou joão. Maiúsculas e acentos não importam.">
           <input className="input" value={login} onChange={(e) => setLogin(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={60} />
         </Field>
       </div>

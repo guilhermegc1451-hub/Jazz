@@ -114,10 +114,14 @@ export function validatePassword(p: string): string | null {
   if (p.length > 128) return 'Senha longa demais.';
   return null;
 }
-const normLogin = (l: string) => l.trim().toLowerCase();
+/** Forgiving login: case, accents and extra spaces don't matter ("João Silva" = "joao silva"). */
+const normLogin = (l: string) =>
+  l.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 export function validateLogin(l: string): string | null {
   const v = normLogin(l);
-  if (!/^[a-z0-9._@-]{3,60}$/.test(v)) return 'Usuário: 3 a 60 caracteres (letras, números, ponto, _ , - ou @), sem espaços.';
+  if (v.length < 2) return 'Informe um usuário com pelo menos 2 caracteres.';
+  if (v.length > 60) return 'Usuário longo demais (máximo 60 caracteres).';
+  if (/[\u0000-\u001f\u007f]/.test(v)) return 'O usuário tem um caractere inválido.';
   return null;
 }
 
