@@ -591,3 +591,8 @@ begin
     end loop;
   end if;
 end $$;
+
+-- Make the API see the new tables and functions right away.
+notify pgrst, 'reload schema';
+
+select 'IDEAL STUDIO: banco preparado com sucesso' as resultado;
