@@ -14,12 +14,13 @@
  * catalog price is only used when the line names a product from the catalog.
  */
 import { addDays, isoDate, parseMoney } from './format';
-import type { IdeaFormat, IdeaPriority, PaymentMethod, SaleStatus, WorkspaceId } from './types';
+import { serviceCategory } from './site-import';
+import type { IdeaFormat, IdeaPriority, PaymentMethod, PricingExtra, SaleStatus, WorkspaceId } from './types';
 
-export type QuickKind = 'sale' | 'customer' | 'expense' | 'project' | 'idea' | 'post' | 'note';
+export type QuickKind = 'sale' | 'customer' | 'expense' | 'project' | 'price' | 'idea' | 'post' | 'note';
 
 export const QUICK_KINDS: Record<WorkspaceId, QuickKind[]> = {
-  personal: ['sale', 'customer', 'expense', 'project'],
+  personal: ['sale', 'customer', 'expense', 'project', 'price'],
   madeireira: ['idea', 'post', 'note'],
 };
 export const QUICK_KIND_LABEL: Record<QuickKind, string> = {
@@ -27,6 +28,7 @@ export const QUICK_KIND_LABEL: Record<QuickKind, string> = {
   customer: 'Cliente',
   expense: 'Despesa',
   project: 'Projeto',
+  price: 'Preço',
   idea: 'Ideia',
   post: 'Publicação',
   note: 'Lembrete',
@@ -37,6 +39,7 @@ export const PAGE_KIND: Record<string, QuickKind> = {
   clientes: 'customer',
   financeiro: 'expense',
   projetos: 'project',
+  precos: 'price',
   planejamento: 'idea',
   publicacoes: 'post',
   instagram: 'post',
@@ -47,6 +50,7 @@ export interface QuickContext {
   now: Date;
   customers: { id: string; company: string; contact_name: string }[];
   products: { id: string; name: string; price: number; promo_price: number | null }[];
+  pricing?: { id: string; service: string; category: string; price: number; promo_price: number | null; maintenance_fee: number | null; extras: PricingExtra[] }[];
 }
 
 export type QuickDraft =
@@ -54,6 +58,20 @@ export type QuickDraft =
   | { kind: 'customer'; company: string; contact_name: string; email: string; phone: string }
   | { kind: 'expense'; description: string; category: string; amount: number | null; expense_date: string }
   | { kind: 'project'; name: string; customer_id: string | null; company: string; website_type: string; value: number | null; deadline: string | null }
+  | {
+      kind: 'price';
+      service: string;
+      category: string;
+      description: string;
+      price: number | null;
+      promo_price: number | null;
+      maintenance_fee: number | null;
+      extras: PricingExtra[];
+      /** pricing entry with the same service: the line updates it instead of adding a new one */
+      existingId: string | null;
+      /** catalog products with the same name, whose price can follow */
+      productIds: string[];
+    }
   | { kind: 'idea'; title: string; format: IdeaFormat; priority: IdeaPriority; due_date: string | null }
   | { kind: 'post'; title: string; date: string; time: string; timeGiven: boolean }
   | { kind: 'note'; title: string; note_date: string };
@@ -143,6 +161,7 @@ const KIND_WORDS: [QuickKind, RegExp][] = [
   ['customer', /^\s*(novo cliente|nova cliente|cliente)\b[:\s-]*/],
   ['expense', /^\s*(nova despesa|despesa|gasto|gastei|paguei|compra|comprei)\b[:\s-]*/],
   ['project', /^\s*(novo projeto|projeto)\b[:\s-]*/],
+  ['price', /^\s*(novo preco|preco|precos|tabela|valor de|valor)\b[:\s-]*/],
   ['idea', /^\s*(nova ideia|ideia)\b[:\s-]*/],
   ['post', /^\s*(nova publicacao|novo post|publicacao|publicar|postar|post)\b[:\s-]*/],
   ['note', /^\s*(lembrete|lembrar|evento|nota|anotacao|anotar)\b[:\s-]*/],
@@ -211,8 +230,22 @@ function takeTime(sc: Scanner): string | null {
   return `${r.m[1].padStart(2, '0')}:${r.m[2] || r.m[3] || '00'}`;
 }
 
+const NUM = `\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?`;
+/** One money amount with its optional "R$" and "k"/"mil" suffix, as a capture group set. */
+const AMOUNT = `(?:r\\$\\s*)?(${NUM})(?:\\s*(k|mil|reais))?`;
+const amount = (n: string, suffix?: string) => {
+  const v = parseMoney(n);
+  return v == null ? null : suffix === 'k' || suffix === 'mil' ? v * 1000 : v;
+};
+
+/** "landing page" ≈ "Landing pages": accents, case and plural s don't matter. */
+export const sameName = (a: string, b: string) => {
+  const sing = (w: string) => (/(ais|eis|oes|aes|ns)$/.test(w) ? w.replace(/ais$/, 'al').replace(/eis$/, 'el').replace(/[oa]es$/, 'ao').replace(/ns$/, 'm') : w.replace(/s$/, ''));
+  const k = (x: string) => foldWord(x).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).map(sing).join(' ');
+  return k(a) === k(b) && k(a) !== '';
+};
+
 function takeMoney(sc: Scanner): number | null {
-  const NUM = `\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?`;
   // "R$ 1.500", "1500 reais", "1,5k", "2 mil"
   let r =
     sc.take(new RegExp(`${W}(?:(?:por|de|valor|no valor de|custou|custa)\\s+)?r\\$\\s*(${NUM})${E}`)) ||
@@ -401,6 +434,61 @@ export function parseQuick(line: string, kind: QuickKind, ctx: QuickContext): Qu
       const name = tidy([product?.name || (who && customer ? 'Site' : ''), who].filter(Boolean).join(' '), true);
       const draft: QuickDraft = { kind, name, customer_id: customer?.id || null, company: customer?.company || '', website_type: product?.name || '', value, deadline };
       return { draft, missing: name ? [] : ['nome do projeto'] };
+    }
+    case 'price': {
+      // "Landing page 1500 promo 1200 manutenção 80/mês + domínio 50 - página única com formulário"
+      let description = '';
+      const dash = sc.low.search(/\s[-–—]\s|:\s/);
+      if (dash > 0) {
+        description = tidy(sc.src.slice(dash), true);
+        sc.take(new RegExp(`(?<=^[\\s\\S]{${dash}})[\\s\\S]+$`));
+      }
+      const extras: PricingExtra[] = [];
+      for (let i = 0; i < 10; i++) {
+        const x = sc.take(new RegExp(`(?:\\+|${W}(?:extra|adicional|mais))\\s*([a-z][a-z /]*?)\\s+(?:de\\s+|por\\s+)?${AMOUNT}${E}`));
+        if (!x) break;
+        const v = amount(x.m[2], x.m[3]);
+        const start = sc.low.indexOf(x.m[1], x.m.index);
+        const label = tidy(sc.src.slice(start, start + x.m[1].length), true);
+        if (v != null && label) extras.push({ label, value: v });
+      }
+      let maintenance: number | null = null;
+      const mt =
+        sc.take(new RegExp(`${W}(?:manutencao|mensalidade|mensal)\\s*(?:de\\s+)?${AMOUNT}(?:\\s*(?:/|por|ao)\\s*mes)?${E}`)) ||
+        sc.take(new RegExp(`${W}${AMOUNT}\\s*(?:/|por|ao)\\s*mes(?:\\s+(?:de\\s+)?(?:manutencao|mensalidade))?${E}`));
+      if (mt) maintenance = amount(mt.m[1], mt.m[2]);
+      let price: number | null = null;
+      let promo: number | null = null;
+      const deFor = sc.take(new RegExp(`${W}de\\s+${AMOUNT}\\s+(?:por|sai por|fica)\\s+${AMOUNT}${E}`));
+      if (deFor) {
+        price = amount(deFor.m[1], deFor.m[2]);
+        promo = amount(deFor.m[3], deFor.m[4]);
+      } else {
+        const pr = sc.take(new RegExp(`${W}(?:promo|promocao|promocional|desconto|com desconto|sai por|oferta)\\s*(?:de\\s+|por\\s+|:\\s*)?${AMOUNT}${E}`));
+        if (pr) promo = amount(pr.m[1], pr.m[2]);
+        price = takeMoney(sc);
+      }
+      let service = tidy(sc.rest(), true).replace(/\s+(?:a|por|custa|fica|preco|valor)$/i, '');
+      let category = '';
+      // "manutenção mensal 150": the monthly fee IS the price of a maintenance plan
+      if (maintenance != null && price == null && (!service || /^(manuten|mensalidade|suporte)/.test(foldWord(service)))) {
+        if (!service || /^manutencao$/.test(foldWord(service))) service = 'Manutenção mensal';
+        price = maintenance;
+        maintenance = null;
+        category = 'Manutenção';
+      }
+      const existing = service ? ctx.pricing?.find((e) => sameName(e.service, service)) : undefined;
+      if (existing) service = existing.service;
+      category = existing?.category || category || (service ? serviceCategory(service) : '');
+      const productIds = service ? ctx.products.filter((p) => sameName(p.name, service)).map((p) => p.id) : [];
+      const draft: QuickDraft = { kind, service, category, description, price, promo_price: promo, maintenance_fee: maintenance, extras, existingId: existing?.id || null, productIds };
+      const missing: string[] = [];
+      if (!service) missing.push('nome do serviço');
+      const basePrice = price ?? existing?.price ?? null;
+      if (!existing && price == null) missing.push('preço');
+      if (existing && price == null && promo == null && maintenance == null && !extras.length && !description) missing.push('o que mudar (preço, promo, manutenção…)');
+      if (promo != null && basePrice != null && basePrice > 0 && promo >= basePrice) missing.push('promoção precisa ser menor que o preço');
+      return { draft, missing };
     }
     case 'idea': {
       const due = takeDate(sc, now, true);

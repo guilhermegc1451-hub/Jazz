@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Copy, Plus, Tags, Trash2, X } from 'lucide-react';
+import { Copy, Plus, Tags, Trash2, X, Zap } from 'lucide-react';
+import { QuickAdd } from '../../components/QuickAdd';
 import { toast } from 'sonner';
 import { Button, confirmDialog, copyText, Empty, Field, FormModal, MoneyInput, PageHeader, SearchInput } from '../../components/ui';
 import { matches, money } from '../../lib/format';
@@ -21,6 +22,8 @@ export function Pricing() {
   const { data } = useStore();
   const [q, setQ] = useState('');
   const [form, setForm] = useState<{ e?: PricingEntry; category?: string } | null>(null);
+  const [quick, setQuick] = useState<string | null>(null);
+  const undefinedPrices = data.pricing_entries.filter((e) => e.price === 0 && e.promo_price == null);
 
   useOpenParam((id) => {
     const e = data.pricing_entries.find((x) => x.id === id);
@@ -39,12 +42,27 @@ export function Pricing() {
         actions={
           <>
             <SiteImportButton />
-            <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>
+            <Button icon={<Plus />} onClick={() => setForm({})}>
               Novo preço
+            </Button>
+            <Button variant="primary" icon={<Zap />} onClick={() => setQuick('')} data-testid="pricing-quick">
+              Adicionar rápido
             </Button>
           </>
         }
       />
+      {undefinedPrices.length > 0 && (
+        <div className="card pricing-todo">
+          <Zap size={16} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <b>{undefinedPrices.length === 1 ? '1 serviço está' : `${undefinedPrices.length} serviços estão`} com preço a definir.</b>{' '}
+            <span className="muted">Abro a lista com os nomes prontos — é só escrever o valor no fim de cada linha.</span>
+          </span>
+          <Button size="sm" variant="primary" onClick={() => setQuick(undefinedPrices.map((e) => `${e.service} `).join('\n'))} data-testid="pricing-fill">
+            Definir preços
+          </Button>
+        </div>
+      )}
       <div className="toolbar">
         <SearchInput value={q} onChange={setQ} placeholder="Buscar serviço" />
         <Button icon={<Copy />} disabled={!filtered.length} onClick={() => copy(all.map((c) => { const es = filtered.filter((e) => e.category === c); return es.length ? `${c.toUpperCase()}\n${es.map(entryText).join('\n\n')}` : ''; }).filter(Boolean).join('\n\n'))}>
@@ -53,7 +71,7 @@ export function Pricing() {
       </div>
       {data.pricing_entries.length === 0 ? (
         <div className="card">
-          <Empty icon={<Tags />} title="Nenhum preço cadastrado" text="Monte sua tabela por categoria: landing pages, sites institucionais, lojas, manutenção e adicionais." action={<div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center' }}><SiteImportButton variant="primary" /><Button icon={<Plus />} onClick={() => setForm({})}>Novo preço</Button></div>} />
+          <Empty icon={<Tags />} title="Nenhum preço cadastrado" text="Monte sua tabela por categoria: landing pages, sites institucionais, lojas, manutenção e adicionais." action={<div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center' }}><Button variant="primary" icon={<Zap />} onClick={() => setQuick('')}>Adicionar rápido</Button><SiteImportButton /><Button icon={<Plus />} onClick={() => setForm({})}>Novo preço</Button></div>} />
         </div>
       ) : (
         <div className="stack" style={{ gap: 20 }}>
@@ -113,6 +131,7 @@ export function Pricing() {
         </div>
       )}
       {form && <PricingForm entry={form.e} category={form.category} onClose={() => setForm(null)} />}
+      {quick != null && <QuickAdd initialText={quick} onClose={() => setQuick(null)} />}
     </>
   );
 }

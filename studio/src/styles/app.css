@@ -631,3 +631,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .quick-parts > span + span::before { content: '·'; margin-right: 10px; color: var(--faint); }
 .quick-missing { color: var(--warn); }
 @media (max-width: 560px) { .quick-row { flex-direction: column; gap: 4px; } }
+.pricing-todo { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+.pricing-todo > svg { color: var(--warn); flex-shrink: 0; }
+@media (max-width: 560px) { .pricing-todo { flex-wrap: wrap; } .pricing-todo .btn { width: 100%; } }
