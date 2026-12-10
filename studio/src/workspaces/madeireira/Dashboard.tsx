@@ -3,6 +3,7 @@ import { CalendarDays, Clapperboard, Lightbulb, ListChecks, Plus } from 'lucide-
 import { Badge, Button, Empty, PageHeader, Stat, Thumb } from '../../components/ui';
 import { addDays, fmtDate, fmtRelative, fmtTime, isoDate, MONTHS, parseLocal, today, WEEKDAYS } from '../../lib/format';
 import { usePrefs } from '../../lib/hooks';
+import { WORKSPACES } from '../../nav';
 import { useAccess } from '../../lib/user-context';
 import { PUB_TONE, PUBLICATION_STATUS_LABEL, IDEA_STATUS_LABEL } from '../../lib/labels';
 import { href } from '../../lib/router';
@@ -52,6 +53,7 @@ export function MDashboard() {
   return (
     <>
       <PageHeader
+        logo={<img src={WORKSPACES.madeireira.logo} alt="Madeireira Ideal" width={56} height={56} />}
         title={greeting(user?.name ?? prefs.displayName)}
         subtitle={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()].toLowerCase()} · Madeireira Ideal`}
         actions={

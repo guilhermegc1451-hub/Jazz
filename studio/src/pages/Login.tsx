@@ -1,3 +1,4 @@
+import { AuthBrand } from '../components/AuthBrand';
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Button, Field } from '../components/ui';
@@ -109,10 +110,8 @@ export function Login({ client }: { client: SupabaseClient }) {
 
   return (
     <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 16 }}>
-      <form onSubmit={submit} className="card stack" style={{ width: 'min(400px, 100%)', padding: 28, gap: 16 }} noValidate>
-        <div className="brand" style={{ padding: 0 }}>
-          <span className="brand-mark">IS</span>IDEAL STUDIO
-        </div>
+      <form onSubmit={submit} className="card stack auth-card" style={{ width: 'min(400px, 100%)', padding: 28, gap: 16 }} noValidate>
+        <AuthBrand />
         <div>
           <h1 style={{ margin: 0, fontSize: 20, letterSpacing: '-0.02em' }}>{title}</h1>
           {subtitle && <p className="muted" style={{ margin: '4px 0 0', fontSize: 13.5 }}>{subtitle}</p>}

@@ -63,7 +63,7 @@ const useSupabase = !!supabaseConfig();
 export function App() {
   return (
     <>
-      <Toaster theme="dark" position="bottom-right" toastOptions={{ style: { background: '#22252A', border: '1px solid rgba(255,255,255,0.1)', color: '#F5F5F5' } }} />
+      <Toaster position="bottom-right" toastOptions={{ style: { background: 'var(--surface)', border: '1px solid var(--border-strong)', color: 'var(--text)', boxShadow: 'var(--shadow-lg)' } }} />
       <ConfirmHost />
       {useSupabase ? (
         <Suspense fallback={<div className="loading-screen"><span className="spinner" /></div>}>

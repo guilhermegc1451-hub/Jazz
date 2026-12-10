@@ -4,6 +4,7 @@ import { Badge, Button, DateRangeFilter, Empty, PageHeader, Stat, useDateRange }
 import { daysBetween, fmtDate, inRange, money, MONTHS, today, WEEKDAYS } from '../../lib/format';
 import { summarize, saleFinance } from '../../lib/finance';
 import { usePrefs } from '../../lib/hooks';
+import { WORKSPACES } from '../../nav';
 import { useAccess } from '../../lib/user-context';
 import { PROJECT_STATUS_LABEL, PROJECT_TONE, SALE_STATUS_LABEL, SALE_TONE } from '../../lib/labels';
 import { href } from '../../lib/router';
@@ -49,6 +50,7 @@ export function PDashboard() {
   return (
     <>
       <PageHeader
+        logo={<img src={WORKSPACES.personal.logo} alt="Jazzbit" width={56} height={56} />}
         title={greeting(user?.name ?? prefs.displayName)}
         subtitle={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()].toLowerCase()} · Jazzbit`}
         actions={

@@ -3,6 +3,9 @@ import {
   LayoutGrid, LayoutDashboard, Lightbulb, ListChecks, Receipt, Tags, Users, type LucideIcon,
 } from 'lucide-react';
 import type { WorkspaceId } from './lib/types';
+import madeireiraLogo from './assets/madeireira-logo.webp';
+import jazzbitMark from './assets/jazzbit-mark.webp';
+import jazzbitLogo from './assets/jazzbit-logo.webp';
 
 export interface NavItem {
   id: string;
@@ -15,6 +18,10 @@ export interface WorkspaceDef {
   name: string;
   subtitle: string;
   icon: LucideIcon;
+  /** square brand mark (switcher, menus) */
+  logo: string;
+  /** wide brand lockup when the workspace has one */
+  wordmark?: string;
   nav: NavItem[];
 }
 
@@ -24,6 +31,7 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDef> = {
     name: 'Madeireira Ideal',
     subtitle: 'Gestão de marketing',
     icon: Building2,
+    logo: madeireiraLogo,
     nav: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
       { id: 'publicacoes', label: 'Publicações', icon: ListChecks, mobile: true },
@@ -40,6 +48,8 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDef> = {
     name: 'Pessoal',
     subtitle: 'Jazzbit · Negócio de sites',
     icon: Briefcase,
+    logo: jazzbitMark,
+    wordmark: jazzbitLogo,
     nav: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
       { id: 'vendas', label: 'Vendas', icon: Receipt, mobile: true },

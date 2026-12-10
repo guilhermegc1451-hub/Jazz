@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
 import { ROLE_LABEL } from '../lib/auth';
 import { useAccess } from '../lib/user-context';
@@ -8,6 +8,7 @@ import { useRoute } from '../lib/route-context';
 import type { WorkspaceId } from '../lib/types';
 import { useStore } from '../lib/store';
 import { CommandPalette } from './CommandPalette';
+import { applyTheme, withThemeTransition } from '../lib/theme';
 import { useNotifications } from './notifications';
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -17,6 +18,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const [palette, setPalette] = useState(false);
 
   useEffect(() => setDrawer(false), [route.ws, route.page]);
+  // palette follows the open workspace; login screens fall back to the Madeireira palette
+  useLayoutEffect(() => {
+    applyTheme(route.ws);
+  }, [route.ws]);
+  useLayoutEffect(() => () => applyTheme(null), []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -143,8 +150,8 @@ function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
   return (
     <div className="ws-switch" ref={ref}>
       <button className="ws-trigger" onClick={() => !single && setOpen((o) => !o)} aria-haspopup={single ? undefined : 'menu'} aria-expanded={single ? undefined : open} data-single={single}>
-        <span className="ws-icon">
-          <ws.icon />
+        <span className="ws-icon" data-ws={current}>
+          <img src={ws.logo} alt="" width={30} height={30} />
         </span>
         <span style={{ minWidth: 0, flex: 1 }}>
           <div className="ws-name truncate">{ws.name}</div>
@@ -163,11 +170,15 @@ function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
               aria-checked={w.id === current}
               onClick={() => {
                 setOpen(false);
-                if (w.id !== current) navigate(w.id, 'dashboard');
+                if (w.id !== current)
+                  withThemeTransition(() => {
+                    applyTheme(w.id);
+                    navigate(w.id, 'dashboard');
+                  });
               }}
             >
-              <span className="ws-icon">
-                <w.icon />
+              <span className="ws-icon" data-ws={w.id}>
+                <img src={w.logo} alt="" width={30} height={30} />
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <div className="ws-name">{w.name}</div>
