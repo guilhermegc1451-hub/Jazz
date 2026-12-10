@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import { Dropzone } from '../../components/Dropzone';
 import { Download, Images, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge, Button, confirmDialog, Dropzone, Empty, Field, Modal, PageHeader, SearchInput, Thumb, useFileUrl } from '../../components/ui';
+import { Badge, Button, confirmDialog, Empty, Field, Modal, PageHeader, SearchInput, Thumb, useFileUrl } from '../../components/ui';
 import { fileSize, fmtDate, matches } from '../../lib/format';
 import { useOpenParam } from '../../lib/hooks';
 import { orientation } from '../../lib/image';
@@ -46,6 +47,7 @@ export function MediaLibrary() {
       <div className="media-upload">
         <Dropzone
           multiple
+          crop
           label={busy ? 'Enviando…' : `Enviar imagens para ${MEDIA_CATEGORY_LABEL[uploadCat]}`}
           onFiles={async (f) => {
             setBusy(true);

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ImageIcon, Search, UploadCloud, X } from 'lucide-react';
+import { ImageIcon, Search, X } from 'lucide-react';
 import { centsToInput, parseMoney } from '../lib/format';
 import type { Tone } from '../lib/labels';
 import { useStore } from '../lib/store';
@@ -147,8 +147,14 @@ export function MoneyInput({ value, onChange, placeholder = '0,00', allowEmpty }
 /* ---------------- Modal ---------------- */
 export function Modal({ title, onClose, children, footer, size }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'wide' | 'xl' }) {
   const id = useId();
+  const overlayRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // with stacked modals (e.g. crop over a form) only the front-most one closes
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const all = document.querySelectorAll('.overlay');
+      if (all[all.length - 1] === overlayRef.current) onClose();
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -160,7 +166,7 @@ export function Modal({ title, onClose, children, footer, size }: { title: React
   // Portaled to <body>: a modal opened from inside an animated/transformed block
   // would otherwise be positioned and clipped relative to that block.
   return createPortal(
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="overlay" ref={overlayRef} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${size || ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
         <div className="modal-head">
           <h2 id={id}>{title}</h2>
@@ -315,50 +321,6 @@ export function Thumb({ path, ratio = '1 / 1', className = '', style, alt = '', 
   );
 }
 
-export function Dropzone({ onFiles, multiple, label = 'Arraste imagens ou clique para enviar', compact }: { onFiles: (files: File[]) => void; multiple?: boolean; label?: string; compact?: boolean }) {
-  const [over, setOver] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <div
-      className="dropzone"
-      data-over={over}
-      role="button"
-      tabIndex={0}
-      style={compact ? { padding: 14 } : undefined}
-      onClick={() => input.current?.click()}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        const files = [...e.dataTransfer.files];
-        if (files.length) onFiles(multiple ? files : files.slice(0, 1));
-      }}
-    >
-      <UploadCloud />
-      <div style={{ fontSize: 13 }}>{label}</div>
-      <div className="faint" style={{ fontSize: 12 }}>
-        JPG, PNG, WEBP ou GIF · até 25 MB
-      </div>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        multiple={multiple}
-        hidden
-        onChange={(e) => {
-          const files = [...(e.target.files || [])];
-          e.target.value = '';
-          if (files.length) onFiles(files);
-        }}
-      />
-    </div>
-  );
-}
 
 /* ---------------- Date range ---------------- */
 import type { DateRange } from '../lib/format';

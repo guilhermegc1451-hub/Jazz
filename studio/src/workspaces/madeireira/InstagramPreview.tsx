@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Camera, Grid3x3, ImagePlus, Link2, Pencil, Plus, Trash2, UserSquare2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, ClipboardPaste, Grid3x3, ImagePlus, Link2, Pencil, Plus, Trash2, UserSquare2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge, Button, Field, FormModal, Modal, PageHeader, Segmented, Thumb, useFileUrl } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
@@ -8,6 +8,8 @@ import { orientation, readImageMeta } from '../../lib/image';
 import { attempt, useStore } from '../../lib/store';
 import type { InstagramProfile, NewRow, PreviewItem, Publication } from '../../lib/types';
 import { PublicationForm, useMediaUpload } from './shared';
+import { canReadClipboard, useImageIntake } from '../../components/Dropzone';
+import { readTransfer } from '../../lib/image-intake';
 
 type GridItem =
   | { kind: 'pub'; id: string; media_path: string | null; w: number | null; h: number | null; planned: boolean; pub: Publication }
@@ -96,6 +98,7 @@ export function InstagramPreview() {
   const removePreview = (id: string) =>
     saveProfile({ preview_items: profile.preview_items.filter((i) => i.id !== id), planned_order: profile.planned_order.filter((x) => x !== id) }).then(() => toast.success('Removida do preview'));
 
+  const intake = useImageIntake({ onFiles: addPreviewImages, multiple: true, crop: true });
   const plannedGrid = [...plannedList, ...published];
   const phones = view === 'comparar' ? (['atual', 'planejado'] as const) : ([view] as const);
 
@@ -109,11 +112,19 @@ export function InstagramPreview() {
             <Button icon={<UserSquare2 />} onClick={() => setEditProfile(true)}>
               Editar perfil
             </Button>
-            <Button variant="primary" icon={<ImagePlus />} loading={busy} onClick={() => fileRef.current?.click()}>
+            {canReadClipboard() && (
+              <Button icon={<ClipboardPaste />} onClick={intake.pasteFromClipboard}>
+                Colar imagem
+              </Button>
+            )}
+            <Button variant="primary" icon={<ImagePlus />} loading={busy || intake.busy} onClick={() => fileRef.current?.click()}>
               Adicionar imagens
             </Button>
             <input
-              ref={fileRef}
+              ref={(el) => {
+                fileRef.current = el;
+                intake.pasteRef.current = el;
+              }}
               type="file"
               accept="image/*"
               multiple
@@ -121,9 +132,10 @@ export function InstagramPreview() {
               onChange={(e) => {
                 const f = [...(e.target.files || [])];
                 e.target.value = '';
-                if (f.length) addPreviewImages(f);
+                if (f.length) intake.accept(f, []);
               }}
             />
+            {intake.cropUI}
           </>
         }
       />
@@ -159,7 +171,10 @@ export function InstagramPreview() {
                 draggable={v === 'planejado'}
                 plannedCount={plannedList.length}
                 onMove={move}
-                onDropFiles={addPreviewImages}
+                onDropTransfer={(dt) => {
+                  const { files, urls } = readTransfer(dt);
+                  intake.accept(files, urls);
+                }}
               />
             </div>
           ))}
@@ -273,7 +288,7 @@ function PhoneProfile({
   draggable,
   plannedCount,
   onMove,
-  onDropFiles,
+  onDropTransfer,
 }: {
   profile: NewRow<InstagramProfile>;
   items: GridItem[];
@@ -283,18 +298,19 @@ function PhoneProfile({
   draggable: boolean;
   plannedCount: number;
   onMove: (from: number, to: number) => void;
-  onDropFiles: (f: File[]) => void;
+  onDropTransfer: (dt: DataTransfer) => void;
 }) {
   const [drag, setDrag] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   return (
     <div
       className="ig-phone"
-      onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
+      onDragOver={(e) => (e.dataTransfer.types.includes('Files') || e.dataTransfer.types.includes('text/uri-list')) && e.preventDefault()}
       onDrop={(e) => {
-        if (e.dataTransfer.files.length) {
+        const t = e.dataTransfer.types;
+        if (t.includes('Files') || t.includes('text/uri-list')) {
           e.preventDefault();
-          onDropFiles([...e.dataTransfer.files]);
+          onDropTransfer(e.dataTransfer);
         }
       }}
     >

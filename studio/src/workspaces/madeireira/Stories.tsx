@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Dropzone } from '../../components/Dropzone';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Pause, Play, RefreshCw, Trash2 } from 'lucide-react';
-import { Badge, Button, confirmDialog, Dropzone, Empty, PageHeader, Thumb, useFileUrl } from '../../components/ui';
+import { Badge, Button, confirmDialog, Empty, PageHeader, Thumb, useFileUrl } from '../../components/ui';
 import { fmtDate, parseLocal, today, WEEKDAYS } from '../../lib/format';
 import { useOpenParam, usePrefs } from '../../lib/hooks';
 import { setPrefs } from '../../lib/prefs';
@@ -97,7 +98,7 @@ export function Stories() {
         </div>
 
         <section className="stack" style={{ gap: 12, minWidth: 0 }}>
-          <Dropzone multiple onFiles={addStories} label={busy ? 'Enviando…' : `Adicionar stories em ${fmtDate(date)}`} />
+          <Dropzone multiple crop onFiles={addStories} label={busy ? 'Enviando…' : `Adicionar stories em ${fmtDate(date)}`} />
           <div className="card flush">
             <div className="card-head">
               <h2 className="section-title">Sequência</h2>

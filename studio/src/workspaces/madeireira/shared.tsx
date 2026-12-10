@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { Dropzone } from '../../components/Dropzone';
 import { Library, Trash2 } from 'lucide-react';
-import { Button, Dropzone, Field, FormModal, Modal, Segmented, Thumb, Empty } from '../../components/ui';
+import { Button, Field, FormModal, Modal, Segmented, Thumb, Empty } from '../../components/ui';
 import { isoDateTime, matches } from '../../lib/format';
 import { readImageMeta } from '../../lib/image';
 import { MEDIA_CATEGORY_LABEL, PUBLICATION_STATUS_LABEL } from '../../lib/labels';
@@ -59,6 +60,7 @@ export function MediaPicker({ onPick, onClose, defaultCategory = 'posts' }: { on
       </div>
       <Dropzone
         compact
+        crop
         label={busy ? 'Enviando…' : 'Enviar nova imagem para a biblioteca'}
         onFiles={async (files) => {
           setBusy(true);
@@ -159,7 +161,8 @@ export function PublicationForm({ publication, initialDate, preset, onClose }: {
             <Thumb path={d.media_path} ratio="3 / 4" style={{ borderRadius: 8, border: '1px solid var(--border)' }} />
           ) : (
             <Dropzone
-              label={uploading ? 'Enviando…' : 'Enviar imagem'}
+              crop
+              label={uploading ? 'Enviando…' : 'Enviar, colar ou arrastar imagem'}
               onFiles={async (files) => {
                 setUploading(true);
                 const [m] = await uploadMedia(files, 'posts');
