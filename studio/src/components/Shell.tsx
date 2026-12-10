@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Search, Settings } from 'lucide-react';
+import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Plus, Search, Settings } from 'lucide-react';
 import { ROLE_LABEL } from '../lib/auth';
 import { useAccess } from '../lib/user-context';
 import { WORKSPACES, type NavItem } from '../nav';
@@ -8,6 +8,7 @@ import { useRoute } from '../lib/route-context';
 import type { WorkspaceId } from '../lib/types';
 import { useStore } from '../lib/store';
 import { CommandPalette } from './CommandPalette';
+import { QuickAdd } from './QuickAdd';
 import { applyTheme, withThemeTransition } from '../lib/theme';
 import { useNotifications } from './notifications';
 
@@ -16,6 +17,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const ws = WORKSPACES[route.ws];
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [quick, setQuick] = useState(false);
 
   useEffect(() => setDrawer(false), [route.ws, route.page]);
   // palette follows the open workspace; login screens fall back to the Madeireira palette
@@ -29,6 +31,14 @@ export function Shell({ children }: { children: ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPalette((p) => !p);
+        return;
+      }
+      // "N" anywhere outside a text field opens Adicionar rápido
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'n' && !document.querySelector('.overlay')) {
+        e.preventDefault();
+        setQuick(true);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -73,6 +83,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="muted truncate desktop-only" style={{ fontSize: 12.5 }}>
             {current?.label}
           </span>
+          <button className="btn primary quick-trigger" onClick={() => setQuick(true)} aria-label="Adicionar rápido" title="Adicionar rápido (N)">
+            <Plus />
+            <span className="desktop-only">Adicionar</span>
+          </button>
           <NotificationsButton />
         </header>
         <main className="content fade" key={`${route.ws}/${route.page}`}>
@@ -98,6 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </button>
       </nav>
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
+      {quick && <QuickAdd onClose={() => setQuick(false)} />}
     </div>
   );
 }
