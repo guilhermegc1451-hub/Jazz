@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ImageIcon, Search, X } from 'lucide-react';
 import { centsToInput, parseMoney } from '../lib/format';
@@ -24,11 +24,12 @@ export function Button({ variant = 'default', size = 'md', icon, iconOnly, loadi
 }
 
 /* ---------------- Layout ---------------- */
-export function PageHeader({ title, subtitle, actions, logo }: { title: string; subtitle?: ReactNode; actions?: ReactNode; logo?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, logo, eyebrow, hero }: { title: string; subtitle?: ReactNode; actions?: ReactNode; logo?: ReactNode; eyebrow?: ReactNode; hero?: boolean }) {
   return (
-    <header className="page-head">
+    <header className={`page-head${hero ? ' hero' : ''}`}>
       {logo && <span className="page-logo">{logo}</span>}
-      <div>
+      <div className="page-title">
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
@@ -97,9 +98,39 @@ export function SearchInput({ value, onChange, placeholder = 'Buscar…' }: { va
   );
 }
 
+/**
+ * Segmented control. One thumb slides behind the chosen option (transform only,
+ * ease-in-out: it moves across the screen), so changing the filter reads as one
+ * object moving instead of one button dimming and another lighting up. The thumb
+ * is placed without animation on first paint and whenever the control resizes.
+ */
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
+  const idx = options.findIndex((o) => o.value === value);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const th = thumb.current;
+    if (!root || !th) return;
+    const place = (animate: boolean) => {
+      const b = root.querySelectorAll<HTMLButtonElement>(':scope > button')[idx];
+      if (!b) return void (th.style.opacity = '0');
+      th.style.transition = animate ? '' : 'none';
+      th.style.opacity = '1';
+      // base width 100px, scaled: the thumb never triggers layout while it moves
+      th.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth / 100})`;
+      if (!animate) void th.offsetWidth;
+    };
+    place(root.dataset.ready === 'true');
+    root.dataset.ready = 'true';
+    let first = true; // observe() reports the current size once; that is not a resize
+    const ro = new ResizeObserver(() => (first ? (first = false) : place(false)));
+    ro.observe(root);
+    return () => ro.disconnect();
+  }, [idx, options.length]);
   return (
-    <div className="seg" role="group">
+    <div className="seg" role="group" ref={ref}>
+      <span className="seg-thumb" ref={thumb} aria-hidden />
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
@@ -145,15 +176,31 @@ export function MoneyInput({ value, onChange, placeholder = '0,00', allowEmpty }
 }
 
 /* ---------------- Modal ---------------- */
+/**
+ * Dialog. When the person dismisses it (Escape, the X, a click on the backdrop) the
+ * parent is told at once, so state is never stuck "closing" and an immediate reopen
+ * always works; what fades out (140ms, faster than the 220ms entrance: they already
+ * decided) is an inert snapshot of the dialog, not the dialog itself. Closing from
+ * the parent's own buttons (Salvar, Cancelar) unmounts at once, as before.
+ */
 export function Modal({ title, onClose, children, footer, size }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'wide' | 'xl' }) {
   const id = useId();
   const overlayRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const dismiss = () => {
+    const el = overlayRef.current;
+    if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) leaveSnapshot(el);
+    closeRef.current();
+  };
+  const dismissRef = useRef(dismiss);
+  dismissRef.current = dismiss;
   useEffect(() => {
     // with stacked modals (e.g. crop over a form) only the front-most one closes
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       const all = document.querySelectorAll('.overlay');
-      if (all[all.length - 1] === overlayRef.current) onClose();
+      if (all[all.length - 1] === overlayRef.current) dismissRef.current();
     };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -162,16 +209,16 @@ export function Modal({ title, onClose, children, footer, size }: { title: React
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose]);
+  }, []);
   // Portaled to <body>: a modal opened from inside an animated/transformed block
   // would otherwise be positioned and clipped relative to that block.
   return createPortal(
-    <div className="overlay" ref={overlayRef} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="overlay" ref={overlayRef} onMouseDown={(e) => e.target === e.currentTarget && dismiss()}>
       <div className={`modal ${size || ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
         <div className="modal-head">
           <h2 id={id}>{title}</h2>
           <span className="spacer" />
-          <Button variant="ghost" size="sm" iconOnly icon={<X />} onClick={onClose} aria-label="Fechar" />
+          <Button variant="ghost" size="sm" iconOnly icon={<X />} onClick={dismiss} aria-label="Fechar" />
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
@@ -179,6 +226,30 @@ export function Modal({ title, onClose, children, footer, size }: { title: React
     </div>,
     document.body,
   );
+}
+
+/**
+ * Plays a dialog's exit on a detached copy: no ids, test hooks or accessibility
+ * tree (inert + aria-hidden), no pointer events, removed once the fade ends.
+ */
+function leaveSnapshot(el: HTMLElement) {
+  const ghost = el.cloneNode(true) as HTMLElement;
+  ghost.className = 'overlay-exit';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.querySelectorAll('[id], [data-testid]').forEach((n) => {
+    n.removeAttribute('id');
+    n.removeAttribute('data-testid');
+  });
+  // object URLs may be revoked as the dialog unmounts; hide those images instead of flashing a broken icon
+  ghost.querySelectorAll<HTMLImageElement>('img[src^="blob:"]').forEach((img) => (img.style.visibility = 'hidden'));
+  const modal = ghost.querySelector('.modal');
+  if (modal) modal.classList.replace('modal', 'modal-exit');
+  document.body.appendChild(ghost);
+  const from = el.querySelector('.modal-body');
+  const to = ghost.querySelector('.modal-body');
+  if (from && to) to.scrollTop = from.scrollTop;
+  setTimeout(() => ghost.remove(), 170);
 }
 
 /** Form modal: Enter submits, shows saving state, closes on success. */

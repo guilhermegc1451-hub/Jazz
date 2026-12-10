@@ -7,6 +7,7 @@ import { PROJECT_STATUS_LABEL, PROJECT_TONE } from '../../lib/labels';
 import { attempt, useStore } from '../../lib/store';
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '../../lib/types';
 import { ProjectForm } from './shared';
+import { deadlineLabel, URGENCY, urgencyOf, type Urgency } from '../../lib/projects';
 
 const DONE = new Set<ProjectStatus>(['concluido', 'entregue']);
 
@@ -15,6 +16,7 @@ export function Projects() {
   const [q, setQ] = useState('');
   const [scope, setScope] = useState<'active' | 'done' | 'all'>('active');
   const [status, setStatus] = useState<ProjectStatus | 'all'>('all');
+  const [urgency, setUrgency] = useState<Urgency | null>(null);
   const [form, setForm] = useState<{ p?: Project } | null>(null);
 
   useOpenParam((id) => {
@@ -23,16 +25,21 @@ export function Projects() {
   });
 
   const customer = (id: string | null) => data.customers.find((c) => c.id === id)?.company;
+  const t = today();
+  const rank = (p: Project) => (DONE.has(p.status) ? 9 : URGENCY.findIndex((u) => u.id === urgencyOf(p, t)));
+  const live = data.projects.filter((p) => !DONE.has(p.status));
+  const counts = URGENCY.map((u) => live.filter((p) => urgencyOf(p, t) === u.id).length);
   const rows = useMemo(
     () =>
       data.projects
         .filter((p) => (scope === 'all' ? true : scope === 'done' ? DONE.has(p.status) : !DONE.has(p.status)))
         .filter((p) => (status === 'all' || p.status === status) && matches(q, p.name, p.website_type, p.notes, customer(p.customer_id)))
-        .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999')),
+        .filter((p) => !urgency || (!DONE.has(p.status) && urgencyOf(p, t) === urgency))
+        // the most urgent first (late, due this week, waiting on the client, in production), then by deadline
+        .sort((a, b) => rank(a) - rank(b) || (a.deadline || '9999').localeCompare(b.deadline || '9999')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data.projects, data.customers, scope, status, q],
+    [data.projects, data.customers, scope, status, q, urgency, t],
   );
-  const t = today();
 
   return (
     <>
@@ -57,6 +64,17 @@ export function Projects() {
           ))}
         </select>
       </div>
+      {live.length > 0 && scope !== 'done' && (
+        <div className="urgency-bar" role="group" aria-label="Filtrar por prioridade">
+          {URGENCY.map((u, i) => (
+            <button key={u.id} type="button" className="urgency-chip" data-urgency={u.id} data-zero={counts[i] === 0} aria-pressed={urgency === u.id} onClick={() => setUrgency(urgency === u.id ? null : u.id)}>
+              <span className="lane-mark" />
+              {u.label}
+              <b className="num">{counts[i]}</b>
+            </button>
+          ))}
+        </div>
+      )}
       {rows.length === 0 ? (
         <div className="card">
           <Empty icon={<FolderKanban />} title={data.projects.length ? 'Nenhum projeto aqui' : 'Nenhum projeto ainda'} text={data.projects.length ? 'Ajuste os filtros.' : 'Crie projetos a partir de uma venda ou do zero.'} action={!data.projects.length && <Button variant="primary" icon={<Plus />} onClick={() => setForm({})}>Novo projeto</Button>} />
@@ -68,7 +86,7 @@ export function Projects() {
             const late = d !== null && d < 0 && !DONE.has(p.status);
             const stepIdx = PROJECT_STATUSES.indexOf(p.status);
             return (
-              <article key={p.id} className="card project-card" onClick={() => setForm({ p })}>
+              <article key={p.id} className="card project-card" data-urgency={DONE.has(p.status) ? 'done' : urgencyOf(p, t)} onClick={() => setForm({ p })}>
                 <div className="row" style={{ alignItems: 'flex-start' }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontWeight: 600 }} className="truncate">{p.name}</div>
@@ -79,10 +97,13 @@ export function Projects() {
                   </div>
                   <Badge tone={PROJECT_TONE[p.status]}>{PROJECT_STATUS_LABEL[p.status]}</Badge>
                 </div>
-                <div className="steps" aria-label={`Etapa ${stepIdx + 1} de ${PROJECT_STATUSES.length}`}>
-                  {PROJECT_STATUSES.map((s, i) => (
-                    <span key={s} data-on={i <= stepIdx} />
-                  ))}
+                <div className="steps-wrap">
+                  <div className="steps" aria-label={`Etapa ${stepIdx + 1} de ${PROJECT_STATUSES.length}`}>
+                    {PROJECT_STATUSES.map((s, i) => (
+                      <span key={s} data-on={i <= stepIdx} data-current={i === stepIdx} />
+                    ))}
+                  </div>
+                  <span className="steps-count num">{stepIdx + 1}/{PROJECT_STATUSES.length}</span>
                 </div>
                 <div className="row" style={{ fontSize: 12.5 }}>
                   <span className="num">{money(p.value)}</span>
@@ -90,9 +111,8 @@ export function Projects() {
                   {p.status === 'entregue' && p.delivered_at ? (
                     <span className="muted">Entregue em {fmtDate(p.delivered_at)}</span>
                   ) : p.deadline ? (
-                    <span style={{ color: late ? 'var(--bad)' : d !== null && d <= 3 && !DONE.has(p.status) ? 'var(--warn)' : 'var(--muted)' }}>
-                      {late ? `Atrasado ${-d!} d · ` : d === 0 ? 'Hoje · ' : ''}
-                      Prazo {fmtDate(p.deadline)}
+                    <span className="due-chip" data-tone={late ? 'bad' : d !== null && d <= 7 && !DONE.has(p.status) ? 'warn' : 'muted'} title={`Prazo ${fmtDate(p.deadline)}`}>
+                      {DONE.has(p.status) ? `Prazo ${fmtDate(p.deadline)}` : deadlineLabel(p, t)}
                     </span>
                   ) : (
                     <span className="faint">Sem prazo</span>

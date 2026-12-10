@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Clapperboard, Plus, StickyNote, Trash2 } from 'lucide-react';
 import { Badge, Button, confirmDialog, Field, FormModal, PageHeader, Thumb } from '../../components/ui';
 import { fmtDate, fmtTime, isoDate, MONTHS, parseLocal, today, WEEKDAYS } from '../../lib/format';
@@ -52,6 +52,14 @@ export function CalendarPage() {
   const dayStories = idx.stories.get(selected) || 0;
   const dayNotes = idx.notes.get(selected) || [];
 
+  // the month grid slides the way the user paged: earlier months come in from the left
+  const monthKey = cursor.getFullYear() * 12 + cursor.getMonth();
+  const lastMonth = useRef(monthKey);
+  const monthDir = useRef<'prev' | 'next' | 'none'>('none');
+  if (monthKey !== lastMonth.current) {
+    monthDir.current = monthKey > lastMonth.current ? 'next' : 'prev';
+    lastMonth.current = monthKey;
+  }
   const shift = (n: number) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + n, 1));
 
   return (
@@ -91,7 +99,7 @@ export function CalendarPage() {
               <div key={w}>{w}</div>
             ))}
           </div>
-          <div className="cal-grid">
+          <div className="cal-grid cal-month" key={monthKey} data-dir={monthDir.current}>
             {Array.from({ length: cells }, (_, i) => {
               const dayNum = i - offset + 1;
               if (dayNum < 1 || dayNum > daysInMonth) return <div key={i} className="cal-cell out" />;

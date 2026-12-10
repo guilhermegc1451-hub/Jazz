@@ -75,6 +75,7 @@ export function Planning() {
             <section
               key={s}
               className="board-col"
+              data-stage={s}
               data-over={overCol === s}
               onDragOver={(e) => {
                 if (!dragId) return;
@@ -91,6 +92,7 @@ export function Planning() {
               }}
             >
               <div className="board-head">
+                <i className="stage-dot" />
                 <span>{IDEA_STATUS_LABEL[s]}</span>
                 <span className="faint num">{col.length}</span>
                 <span className="spacer" />

@@ -46,6 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, []);
 
   const current = ws.nav.find((n) => n.id === route.page);
+  const dir = usePageDirection(route.ws, route.page, ws.nav);
   const mobileItems = ws.nav.filter((n) => n.mobile).slice(0, 4);
   const mobileIdx = mobileItems.findIndex((n) => n.id === route.page);
 
@@ -89,7 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
           <NotificationsButton />
         </header>
-        <main className="content fade" key={`${route.ws}/${route.page}`}>
+        <main className="content fade" key={`${route.ws}/${route.page}`} data-page={route.page} data-dir={dir}>
           {children}
         </main>
       </div>
@@ -115,6 +116,22 @@ export function Shell({ children }: { children: ReactNode }) {
       {quick && <QuickAdd onClose={() => setQuick(false)} />}
     </div>
   );
+}
+
+/**
+ * Which way the page change travels, read from the sidebar order: going down the
+ * list the new page rises from below, going up it settles from above. A workspace
+ * switch has its own transition (the palette reveal), so the page itself stays put.
+ */
+function usePageDirection(wsId: WorkspaceId, page: string, nav: NavItem[]): 'down' | 'up' | 'none' {
+  const order = (p: string) => (p === 'configuracoes' ? nav.length : nav.findIndex((n) => n.id === p));
+  const prev = useRef<{ ws: WorkspaceId; page: string } | null>(null);
+  const dir = useRef<'down' | 'up' | 'none'>('none');
+  const last = prev.current;
+  if (!last || last.ws !== wsId) dir.current = 'none';
+  else if (last.page !== page) dir.current = order(page) >= order(last.page) ? 'down' : 'up';
+  prev.current = { ws: wsId, page };
+  return dir.current;
 }
 
 /** Row pitch of the sidebar list: .nav-item height (34px) + the list gap (2px). */
@@ -226,11 +243,15 @@ function WorkspaceSwitcher({ current }: { current: WorkspaceId }) {
               aria-checked={w.id === current}
               onClick={() => {
                 setOpen(false);
+                const box = ref.current?.querySelector('.ws-icon')?.getBoundingClientRect();
                 if (w.id !== current)
-                  withThemeTransition(() => {
-                    applyTheme(w.id);
-                    navigate(w.id, 'dashboard');
-                  });
+                  withThemeTransition(
+                    () => {
+                      applyTheme(w.id);
+                      navigate(w.id, 'dashboard');
+                    },
+                    box && { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+                  );
               }}
             >
               <span className="ws-icon" data-ws={w.id}>

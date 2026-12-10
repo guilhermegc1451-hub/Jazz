@@ -62,7 +62,7 @@ export function BarChart({ data, format, height = 200, ariaLabel }: { data: BarD
           const r = Math.min(4, barW / 2, h);
           return (
             <g key={d.key}>
-              {h > 0 && <path className="bar" data-on={hover === i} d={roundedTop(x, padT + innerH - h, barW, h, r)} />}
+              {h > 0 && <path className="bar" data-on={hover === i} style={{ animationDelay: `${growDelay(i)}ms` }} d={roundedTop(x, padT + innerH - h, barW, h, r)} />}
               <rect className="hit" x={padL + step * i} y={padT} width={step} height={innerH} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onTouchStart={() => setHover(i)} />
             </g>
           );
@@ -78,6 +78,9 @@ export function BarChart({ data, format, height = 200, ariaLabel }: { data: BarD
     </div>
   );
 }
+
+/** Bars grow from the baseline left to right; the gaps shrink so the tail lands together (≤180ms). */
+const growDelay = (i: number) => Math.round(180 * (1 - 0.86 ** i));
 
 function roundedTop(x: number, y: number, w: number, h: number, r: number) {
   return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
