@@ -2,7 +2,7 @@ import { WORKSPACE_TABLES, type TableMap, type TableName, type WorkspaceId } fro
 import { BackendError, type Backend } from './types';
 
 const DB_NAME = 'ideal-studio';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const ALL_TABLES = [...WORKSPACE_TABLES.madeireira, ...WORKSPACE_TABLES.personal];
 
 function openDb(): Promise<IDBDatabase> {

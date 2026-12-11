@@ -12,6 +12,9 @@ export interface BaseRow {
 export const PUBLICATION_STATUSES = ['planejado', 'publicado', 'arquivado'] as const;
 export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number];
 
+export const PUBLICATION_FORMATS = ['feed', 'reels', 'story', 'carrossel'] as const;
+export type PublicationFormat = (typeof PUBLICATION_FORMATS)[number];
+
 export interface Publication extends BaseRow {
   title: string;
   caption: string;
@@ -22,6 +25,8 @@ export interface Publication extends BaseRow {
   media_path: string | null;
   media_width: number | null;
   media_height: number | null;
+  /** Absent on rows from a database that has not run the phase 1 migration. */
+  format?: PublicationFormat;
 }
 
 export interface Story extends BaseRow {
@@ -200,6 +205,27 @@ export interface Expense extends BaseRow {
   notes: string;
 }
 
+export const LEAD_STAGES = ['prospeccao', 'whatsapp', 'proposta', 'fechado', 'perdido'] as const;
+export type LeadStage = (typeof LEAD_STAGES)[number];
+
+export interface Lead extends BaseRow {
+  name: string;
+  company: string;
+  phone: string;
+  source: string;
+  product_id: string | null;
+  /** cents */
+  value: number;
+  notes: string;
+  stage: LeadStage;
+  /** order inside the column */
+  position: number;
+  stage_changed_at: string;
+  customer_id: string | null;
+  sale_id: string | null;
+  closed_at: string | null;
+}
+
 export interface TableMap {
   marketing_publications: Publication;
   marketing_stories: Story;
@@ -214,6 +240,7 @@ export interface TableMap {
   payments: Payment;
   projects: Project;
   expenses: Expense;
+  leads: Lead;
 }
 export type TableName = keyof TableMap;
 
@@ -226,7 +253,7 @@ export const WORKSPACE_TABLES: Record<WorkspaceId, TableName[]> = {
     'marketing_calendar',
     'instagram_profiles',
   ],
-  personal: ['customers', 'website_products', 'pricing_entries', 'sales', 'payments', 'projects', 'expenses'],
+  personal: ['customers', 'website_products', 'pricing_entries', 'sales', 'payments', 'projects', 'expenses', 'leads'],
 };
 
 export type NewRow<T extends BaseRow> = Omit<T, keyof BaseRow>;

@@ -3,6 +3,8 @@ import { toast } from 'sonner';
 import type { Backend } from './backend/types';
 import { WORKSPACE_TABLES, type BaseRow, type NewRow, type TableMap, type TableName, type WorkspaceId } from './types';
 import { validate } from './validation';
+import { MissingSchemaError } from './backend/types';
+import { FULL_SCHEMA, OPTIONAL, stripMissing, type SchemaState } from './schema';
 
 export type WorkspaceData = { [K in TableName]: TableMap[K][] };
 const EMPTY: WorkspaceData = {
@@ -19,6 +21,7 @@ const EMPTY: WorkspaceData = {
   payments: [],
   projects: [],
   expenses: [],
+  leads: [],
 };
 
 export const NOUN: Record<TableName, [string, 'm' | 'f']> = {
@@ -35,6 +38,7 @@ export const NOUN: Record<TableName, [string, 'm' | 'f']> = {
   payments: ['Pagamento', 'm'],
   projects: ['Projeto', 'm'],
   expenses: ['Despesa', 'f'],
+  leads: ['Lead', 'm'],
 };
 const verb = (t: TableName, m: string, f: string) => `${NOUN[t][0]} ${NOUN[t][1] === 'f' ? f : m}`;
 
@@ -48,6 +52,8 @@ interface Store {
   data: WorkspaceData;
   loading: boolean;
   error: string | null;
+  /** Tables/columns whose migration has not run yet (their features hide). */
+  schema: SchemaState;
   reload: () => void;
   create<K extends TableName>(table: K, row: NewRow<TableMap[K]>, opts?: Opts): Promise<TableMap[K]>;
   update<K extends TableName>(table: K, id: string, patch: Partial<NewRow<TableMap[K]>>, opts?: Opts): Promise<TableMap[K]>;
@@ -64,6 +70,10 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
   const [loading, setLoading] = useState(!cache.current[ws]);
   const [error, setError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
+  // The database is the same for both workspaces, so this is shared.
+  const [schema, setSchema] = useState<SchemaState>(FULL_SCHEMA);
+  const schemaRef = useRef(schema);
+  schemaRef.current = schema;
   const wsRef = useRef(ws);
   wsRef.current = ws;
 
@@ -76,14 +86,36 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
     (async () => {
       try {
         const next = { ...EMPTY } as WorkspaceData;
-        await Promise.all(
-          WORKSPACE_TABLES[ws].map(async (t) => {
-            (next as Record<TableName, unknown[]>)[t] = await backend.list(t, ws);
+        const missingTables: TableName[] = [];
+        const missingColumns: SchemaState['missingColumns'] = {};
+        const optional = OPTIONAL.filter((o) => WORKSPACE_TABLES[ws].includes(o.table));
+        await Promise.all([
+          ...WORKSPACE_TABLES[ws].map(async (t) => {
+            try {
+              (next as Record<TableName, unknown[]>)[t] = await backend.list(t, ws);
+            } catch (e) {
+              // A table from a migration that has not run yet: hide the feature, keep the app working.
+              if (!(e instanceof MissingSchemaError) || !optional.some((o) => o.table === t && !o.column)) throw e;
+              missingTables.push(t);
+            }
           }),
-        );
+          ...optional
+            .filter((o) => o.column && backend.probeColumn)
+            .map(async (o) => {
+              if (!(await backend.probeColumn!(o.table, o.column!))) (missingColumns[o.table] ??= []).push(o.column!);
+            }),
+        ]);
         if (!alive) return;
         cache.current[ws] = next;
         setData(next);
+        setSchema((prev) => {
+          const own = new Set<TableName>(WORKSPACE_TABLES[ws]);
+          const cols = Object.fromEntries(Object.entries(prev.missingColumns).filter(([t]) => !own.has(t as TableName)));
+          return {
+            missingTables: [...prev.missingTables.filter((t) => !own.has(t)), ...missingTables],
+            missingColumns: { ...cols, ...missingColumns },
+          };
+        });
       } catch (e) {
         if (alive) setError((e as Error).message);
       } finally {
@@ -124,7 +156,7 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
       pending.add(t);
       if (timer === undefined) timer = window.setTimeout(flush, 250);
     };
-    const refreshAll = () => WORKSPACE_TABLES[ws].forEach(refresh);
+    const refreshAll = () => WORKSPACE_TABLES[ws].filter((t) => !schema.missingTables.includes(t)).forEach(refresh);
     let last = Date.now();
     const onFocus = () => {
       if (document.visibilityState !== 'visible' || Date.now() - last < 5000) return;
@@ -132,7 +164,7 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
       refreshAll();
     };
     const poll = window.setInterval(() => document.visibilityState === 'visible' && refreshAll(), 60_000);
-    const unsubscribe = backend.subscribe?.(ws, refresh);
+    const unsubscribe = backend.subscribe?.(ws, refresh, schema.missingTables);
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);
     return () => {
@@ -143,7 +175,8 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onFocus);
     };
-  }, [backend, ws, mutate]);
+    // Resubscribe only when the set of missing tables changes.
+  }, [backend, ws, mutate, schema.missingTables.join()]);
 
   const create = useCallback(
     async <K extends TableName>(table: K, row: NewRow<TableMap[K]>, opts?: Opts) => {
@@ -155,7 +188,10 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
         throw new Error(err);
       }
       const now = new Date().toISOString();
-      const full = { ...row, id: crypto.randomUUID(), workspace_id: target, created_at: now, updated_at: now } as unknown as TableMap[K];
+      const full = stripMissing(
+        { ...row, id: crypto.randomUUID(), workspace_id: target, created_at: now, updated_at: now } as unknown as TableMap[K],
+        schemaRef.current.missingColumns[table],
+      );
       try {
         const saved = await backend.insert(table, full);
         mutate(target, table, (rows) => [...rows, saved]);
@@ -178,7 +214,7 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
         throw new Error(err);
       }
       try {
-        const saved = await backend.update(table, id, patch as Partial<TableMap[K]>);
+        const saved = await backend.update(table, id, stripMissing(patch as Partial<TableMap[K]>, schemaRef.current.missingColumns[table]));
         mutate(target, table, (rows) => rows.map((r) => ((r as BaseRow).id === id ? saved : r)));
         if (!opts?.silent) toast.success(verb(table, 'atualizado', 'atualizada'));
         return saved;
@@ -230,8 +266,8 @@ export function DataProvider({ backend, ws, children }: { backend: Backend; ws: 
   );
 
   const value = useMemo<Store>(
-    () => ({ backend, ws, data, loading, error, reload: () => setNonce((n) => n + 1), create, update, remove, upload }),
-    [backend, ws, data, loading, error, create, update, remove, upload],
+    () => ({ backend, ws, data, loading, error, schema, reload: () => setNonce((n) => n + 1), create, update, remove, upload }),
+    [backend, ws, data, loading, error, schema, create, update, remove, upload],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

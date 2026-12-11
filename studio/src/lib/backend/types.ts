@@ -17,7 +17,19 @@ export interface Backend {
   /** Raw file bytes (used by backup export). */
   readFile(path: string): Promise<Blob | null>;
   /** Live updates from other people (Supabase only). Returns an unsubscribe function. */
-  subscribe?(ws: WorkspaceId, onChange: (table: TableName) => void): () => void;
+  subscribe?(ws: WorkspaceId, onChange: (table: TableName) => void, skip?: TableName[]): () => void;
+  /** Whether a column exists (Supabase only: a database may predate a migration). */
+  probeColumn?(table: TableName, column: string): Promise<boolean>;
 }
 
 export class BackendError extends Error {}
+
+/** The table or column is not in the database yet (its migration has not run). */
+export class MissingSchemaError extends BackendError {
+  constructor(
+    public table: string,
+    public column?: string,
+  ) {
+    super(column ? `A coluna ${table}.${column} ainda não existe no banco.` : `A tabela ${table} ainda não existe no banco.`);
+  }
+}

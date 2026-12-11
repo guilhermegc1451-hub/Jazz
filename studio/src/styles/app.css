@@ -956,3 +956,60 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 }
 @media (max-width: 560px) { .prop-top { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .swap svg { transition: opacity 120ms ease; transform: none !important; filter: none !important; } .prop-meter i { transition: none; } }
+
+/* ---------- pending database update ---------- */
+.schema-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--tint), 0.14);
+  background: rgba(var(--tint), 0.05);
+  font-size: 13px;
+}
+.schema-notice > svg { flex: none; width: 18px; height: 18px; color: var(--warn); }
+.schema-notice-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.schema-notice-body span { color: var(--muted); }
+.schema-notice .schema-copy { flex: none; }
+.schema-notice[data-variant='full'] {
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 24px;
+  font-size: 14px;
+}
+.schema-notice[data-variant='full'] > svg { width: 28px; height: 28px; }
+.schema-notice ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+@media (max-width: 640px) {
+  .schema-notice[data-variant='banner'] { flex-wrap: wrap; }
+  .schema-notice[data-variant='banner'] .schema-copy { width: 100%; }
+}
+
+/* ---------- loading skeletons ---------- */
+.sk {
+  display: block;
+  border-radius: 8px;
+  background: rgba(var(--tint), 0.08);
+  animation: skPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes skPulse {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+.sk-block { background: rgba(var(--tint), 0.05); animation: skPulse 1.2s ease-in-out infinite alternate; }
+.sk-stack { display: grid; gap: 8px; align-content: start; }
+.sk-rows { gap: 14px; }
+.sk-row { display: flex; align-items: center; gap: 12px; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.sk-grid .sk { aspect-ratio: 1; height: auto; }
+.sk-board { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 12px; overflow: hidden; }
+.sk-board .sk { width: 100%; }
+@media (max-width: 640px) {
+  .sk-board { grid-template-columns: 85% 85%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk, .sk-block { animation: none; }
+}

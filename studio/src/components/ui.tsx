@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ImageIcon, Search, X } from 'lucide-react';
+import { Check, Copy, ImageIcon, Search, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { centsToInput, parseMoney } from '../lib/format';
 import type { Tone } from '../lib/labels';
 import { useStore } from '../lib/store';
@@ -460,4 +461,32 @@ export async function copyText(text: string) {
     ta.remove();
     return ok;
   }
+}
+
+export function CopyButton({ text, testid, label = 'Copiar', variant = 'primary', className = 'prop-copy' }: { text: string; testid: string; label?: string; variant?: BtnProps['variant']; className?: string }) {
+  const [done, setDone] = useState(false);
+  const t = useRef(0);
+  useEffect(() => () => clearTimeout(t.current), []);
+  return (
+    <Button
+      variant={variant}
+      className={className}
+      data-done={done}
+      data-testid={testid}
+      icon={
+        <span className="swap" data-on={done}>
+          <Copy />
+          <Check />
+        </span>
+      }
+      onClick={async () => {
+        if (!(await copyText(text))) return void toast.error('Não foi possível copiar');
+        setDone(true);
+        clearTimeout(t.current);
+        t.current = window.setTimeout(() => setDone(false), 1400);
+      }}
+    >
+      {done ? 'Copiado' : label}
+    </Button>
+  );
 }

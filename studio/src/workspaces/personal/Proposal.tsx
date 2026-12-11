@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, MessageCircle, RotateCcw, Save, Send } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { MessageCircle, RotateCcw, Save, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, copyText, Modal, MoneyInput } from '../../components/ui';
+import { Button, CopyButton, Modal, MoneyInput } from '../../components/ui';
 import { money } from '../../lib/format';
 import { useStore } from '../../lib/store';
 import type { PricingEntry } from '../../lib/types';
@@ -206,30 +206,3 @@ function Stages({ entry, client, phone, prefs, setPrefs }: { entry: PricingEntry
 }
 
 /** Copy with a visible "Copiado" state: the icon swaps to a check for a moment. */
-function CopyButton({ text, testid }: { text: string; testid: string }) {
-  const [done, setDone] = useState(false);
-  const t = useRef(0);
-  useEffect(() => () => clearTimeout(t.current), []);
-  return (
-    <Button
-      variant="primary"
-      className="prop-copy"
-      data-done={done}
-      data-testid={testid}
-      icon={
-        <span className="swap" data-on={done}>
-          <Copy />
-          <Check />
-        </span>
-      }
-      onClick={async () => {
-        if (!(await copyText(text))) return void toast.error('Não foi possível copiar');
-        setDone(true);
-        clearTimeout(t.current);
-        t.current = window.setTimeout(() => setDone(false), 1400);
-      }}
-    >
-      {done ? 'Copiado' : 'Copiar'}
-    </Button>
-  );
-}

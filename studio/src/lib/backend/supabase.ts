@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { WORKSPACE_TABLES, type TableMap, type TableName, type WorkspaceId } from '../types';
-import { BackendError, type Backend } from './types';
+import { BackendError, MissingSchemaError, type Backend } from './types';
+import { isMissingSchema } from '../schema';
 import { supabaseConfig } from './config';
 
 const BUCKET = 'media';
@@ -136,11 +137,18 @@ export class SupabaseBackend implements Backend {
   }
 
   /* ---------- live updates ---------- */
-  subscribe(ws: WorkspaceId, onChange: (table: TableName) => void) {
+  async probeColumn(table: TableName, column: string) {
+    const { error } = await this.client.from(table).select(column).limit(0);
+    if (!error) return true;
+    if (isMissingSchema(error)) return false;
+    throw new BackendError(friendlyError(error.message));
+  }
+  subscribe(ws: WorkspaceId, onChange: (table: TableName) => void, skip?: TableName[]) {
     const id = this.wsIds?.[ws];
     if (!id) return () => undefined;
     const ch = this.client.channel(`ws-${id}-${Math.random().toString(36).slice(2, 8)}`);
     for (const t of WORKSPACE_TABLES[ws]) {
+      if (skip?.includes(t)) continue;
       // Supabase can't filter DELETE events by column, so those come unfiltered (RLS still applies).
       ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: t, filter: `workspace_id=eq.${id}` }, () => onChange(t));
       ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: t, filter: `workspace_id=eq.${id}` }, () => onChange(t));
@@ -168,7 +176,7 @@ export class SupabaseBackend implements Backend {
 
   async list<K extends TableName>(table: K, ws: WorkspaceId) {
     const { data, error } = await this.client.from(table).select('*').eq('workspace_id', this.uuid(ws)).limit(10000);
-    if (error) throw new BackendError(friendlyError(error.message));
+    if (error) throw isMissingSchema(error) ? new MissingSchemaError(table) : new BackendError(friendlyError(error.message));
     return (data || []).map((r) => this.toUi(r)) as TableMap[K][];
   }
   async insert<K extends TableName>(table: K, row: TableMap[K]) {

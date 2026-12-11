@@ -5,10 +5,12 @@ import { supabaseConfig } from './lib/backend/config';
 import type { Backend } from './lib/backend/types';
 import { getPrefs, setPrefs } from './lib/prefs';
 import { navigate, parseHash, useHash } from './lib/router';
-import { RouteCtx } from './lib/route-context';
+import { RouteCtx, useRoute } from './lib/route-context';
 import { DataProvider, useStore } from './lib/store';
 import type { WorkspaceId } from './lib/types';
 import { Shell } from './components/Shell';
+import { SchemaNotice } from './components/SchemaNotice';
+import { PageSkeleton } from './components/Skeleton';
 import { ConfirmHost, Empty, Button } from './components/ui';
 import { Settings } from './pages/Settings';
 import { LocalLogin } from './pages/LocalLogin';
@@ -115,7 +117,13 @@ function Workspace({ backend, access = ALL }: { backend: Backend; access?: Acces
 
 function Guard({ children }: { children: React.ReactNode }) {
   const { loading, error, reload } = useStore();
+  const route = useRoute();
   if (error) return <Empty title="Erro ao carregar dados" text={error} action={<Button onClick={reload}>Tentar novamente</Button>} />;
-  if (loading) return <div className="empty"><span className="spinner" /></div>;
-  return <>{children}</>;
+  if (loading) return <PageSkeleton page={route.page} />;
+  return (
+    <>
+      <SchemaNotice />
+      {children}
+    </>
+  );
 }

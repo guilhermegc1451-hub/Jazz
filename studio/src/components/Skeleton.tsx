@@ -1,0 +1,79 @@
+type Variant = 'dashboard' | 'list' | 'grid' | 'board';
+
+const VARIANT: Record<string, Variant> = {
+  dashboard: 'dashboard',
+  instagram: 'grid',
+  midia: 'grid',
+  stories: 'grid',
+  sites: 'grid',
+  planejamento: 'board',
+  projetos: 'board',
+  funil: 'board',
+};
+
+const Line = ({ w, h = 12 }: { w: string; h?: number }) => <span className="sk" style={{ width: w, height: h }} />;
+
+/** Placeholder shaped like the page while Supabase answers, so nothing jumps when data arrives. */
+export function PageSkeleton({ page }: { page: string }) {
+  const v = VARIANT[page] ?? 'list';
+  return (
+    <div className="page-skeleton" data-variant={v} data-testid="page-skeleton" aria-busy="true" aria-label="Carregando">
+      <header className="page-head">
+        <div className="sk-stack">
+          <Line w="220px" h={26} />
+          <Line w="300px" />
+        </div>
+      </header>
+      {v === 'dashboard' && (
+        <>
+          <div className="stats kpis">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="stat sk-stack">
+                <Line w="60%" />
+                <Line w="45%" h={26} />
+                <Line w="70%" h={10} />
+              </div>
+            ))}
+          </div>
+          <div className="dash-grid">
+            <div className="card sk-block" style={{ height: 300 }} />
+            <div className="card sk-block" style={{ height: 300 }} />
+          </div>
+        </>
+      )}
+      {v === 'list' && (
+        <div className="card sk-stack sk-rows">
+          <Line w="40%" h={34} />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="sk-row">
+              <Line w="36px" h={36} />
+              <div className="sk-stack" style={{ flex: 1 }}>
+                <Line w={`${70 - i * 6}%`} />
+                <Line w="35%" h={10} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {v === 'grid' && (
+        <div className="sk-grid">
+          {Array.from({ length: 8 }, (_, i) => (
+            <span key={i} className="sk" />
+          ))}
+        </div>
+      )}
+      {v === 'board' && (
+        <div className="sk-board">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="card sk-stack">
+              <Line w="50%" />
+              {Array.from({ length: 3 - (i % 2) }, (_, j) => (
+                <span key={j} className="sk" style={{ height: 72 }} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

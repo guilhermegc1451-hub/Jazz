@@ -74,6 +74,9 @@ export function validate<K extends TableName>(table: K, row: Partial<TableMap[K]
       checks.push(need('name', 'Nome do projeto'), money('value', 'Valor'), date('start_date', 'Data de início'), date('deadline', 'Prazo'), url('preview_url', 'Link de preview'), url('published_url', 'Link publicado'));
       if (r.start_date && r.deadline && String(r.deadline) < String(r.start_date)) checks.push('O prazo não pode ser anterior ao início.');
       break;
+    case 'leads':
+      checks.push(need('name', 'Nome'), money('value', 'Valor'));
+      break;
     case 'expenses':
       checks.push(need('description', 'Descrição'), date('expense_date', 'Data', true));
       if (has('amount') && (!Number.isInteger(r.amount) || (r.amount as number) <= 0)) checks.push('Valor da despesa deve ser maior que zero.');
