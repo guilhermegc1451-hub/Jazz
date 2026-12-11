@@ -1013,3 +1013,36 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 @media (prefers-reduced-motion: reduce) {
   .sk, .sk-block { animation: none; }
 }
+
+/* ---------- kanban (funil, projetos) ---------- */
+.kanban { display: grid; grid-template-columns: repeat(var(--kanban-cols, 4), minmax(240px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.kanban-col { background: rgba(var(--tint), 0.045); border: 1px solid var(--border); border-radius: var(--radius-lg); min-height: 320px; display: flex; flex-direction: column; min-width: 0; transition: border-color 150ms ease; }
+.kanban-col[data-over='true'] { border-color: var(--border-strong); }
+.kanban-col-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 12px 14px 8px; }
+.kanban-col-title { font-weight: 600; font-size: 13px; }
+.kanban-col-count { font-size: 12px; color: var(--muted); }
+.kanban-col-meta { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kanban-list { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 4px 10px 12px; min-height: 120px; }
+.kanban-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.kanban-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kanban-card[data-dragging='true'] { opacity: 0.4; }
+.kanban-card[data-overlay] { cursor: grabbing; transform: scale(1.02); box-shadow: var(--shadow-lg); }
+@media (hover: hover) and (pointer: fine) {
+  .kanban-card:hover { border-color: var(--border-strong); }
+}
+.kanban-empty { font-size: 12px; color: var(--faint); padding: 14px 6px; text-align: center; border: 1px dashed var(--border); border-radius: 10px; }
+@media (max-width: 640px) {
+  .kanban { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 0 16px; }
+  .kanban-col { scroll-snap-align: start; }
+}
