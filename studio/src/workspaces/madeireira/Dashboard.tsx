@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, CalendarDays, CheckCircle2, Clapperboard, Lightbulb, ListChecks, Plus } from 'lucide-react';
+import { CountUp } from '../../components/CountUp';
 import { Badge, Button, Empty, PageHeader, Stat, Thumb } from '../../components/ui';
 import { addDays, fmtDate, fmtRelative, fmtTime, isoDate, MONTHS, parseLocal, today, WEEKDAYS } from '../../lib/format';
 import { usePrefs } from '../../lib/hooks';
@@ -81,10 +82,10 @@ export function MDashboard() {
         }
       />
       <div className="stats kpis">
-        <Stat icon={<ListChecks />} label="Publicações de hoje" value={todayPubs.length} hint={`${todayPubs.filter((p) => p.status === 'publicado').length} publicadas`} />
-        <Stat icon={<CalendarDays />} label="Publicações da semana" value={weekPubs.length} hint={`${fmtDate(wFrom)} – ${fmtDate(wTo)}`} />
-        <Stat icon={<Clapperboard />} label="Stories produzidos" value={storiesMonth} hint={`${storiesWeek} nesta semana · ${storiesMonth} no mês`} />
-        <Stat icon={<Lightbulb />} label="Ideias em andamento" value={ideasOpen.length} hint={`${ideasReady.length} prontas para publicar`} />
+        <Stat icon={<ListChecks />} label="Publicações de hoje" value={<CountUp id="madeireira:kpi-hoje" value={todayPubs.length} />} hint={`${todayPubs.filter((p) => p.status === 'publicado').length} publicadas`} />
+        <Stat icon={<CalendarDays />} label="Publicações da semana" value={<CountUp id="madeireira:kpi-semana" value={weekPubs.length} />} hint={`${fmtDate(wFrom)} – ${fmtDate(wTo)}`} />
+        <Stat icon={<Clapperboard />} label="Stories produzidos" value={<CountUp id="madeireira:kpi-stories" value={storiesMonth} />} hint={`${storiesWeek} nesta semana · ${storiesMonth} no mês`} />
+        <Stat icon={<Lightbulb />} label="Ideias em andamento" value={<CountUp id="madeireira:kpi-ideias" value={ideasOpen.length} />} hint={`${ideasReady.length} prontas para publicar`} />
       </div>
 
       <div className="dash-grid">

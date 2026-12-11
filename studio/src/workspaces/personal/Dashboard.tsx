@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CircleDollarSign, FolderKanban, Plus, Receipt, TrendingUp, Users, Wallet } from 'lucide-react';
+import { CountUp } from '../../components/CountUp';
 import { Badge, Button, DateRangeFilter, Empty, PageHeader, Stat, useDateRange } from '../../components/ui';
 import { fmtDate, inRange, money, MONTHS, today, WEEKDAYS } from '../../lib/format';
 import { summarize, saleFinance } from '../../lib/finance';
@@ -81,12 +82,12 @@ export function PDashboard() {
         <DateRangeFilter ctl={range} />
       </div>
       <div className="stats cols-3 kpis">
-        <Stat icon={<CircleDollarSign />} label="Faturamento recebido" value={money(sum.received)} hint="Pagamentos confirmados" />
-        <Stat icon={<Receipt />} label="Vendas realizadas" value={sum.closedCount} hint={`${money(sum.closedTotal)} em contratos`} />
-        <Stat icon={<Wallet />} label="Vendas pendentes" value={sum.pendingCount} hint={`${money(sum.pending)} a receber`} />
-        <Stat icon={<Users />} label="Clientes cadastrados" value={data.customers.length} hint={`${newCustomers} novos no período`} />
-        <Stat icon={<FolderKanban />} label="Projetos em andamento" value={activeProjects.length} hint={late ? `${late} atrasado${late > 1 ? 's' : ''}` : undefined} />
-        <Stat icon={<TrendingUp />} label="Valor médio por venda" value={money(sum.avgTicket)} hint="Vendas fechadas no período" />
+        <Stat icon={<CircleDollarSign />} label="Faturamento recebido" value={<CountUp id="personal:kpi-recebido" value={sum.received} format={money} />} hint="Pagamentos confirmados" />
+        <Stat icon={<Receipt />} label="Vendas realizadas" value={<CountUp id="personal:kpi-vendas" value={sum.closedCount} />} hint={`${money(sum.closedTotal)} em contratos`} />
+        <Stat icon={<Wallet />} label="Vendas pendentes" value={<CountUp id="personal:kpi-pendentes" value={sum.pendingCount} />} hint={`${money(sum.pending)} a receber`} />
+        <Stat icon={<Users />} label="Clientes cadastrados" value={<CountUp id="personal:kpi-clientes" value={data.customers.length} />} hint={`${newCustomers} novos no período`} />
+        <Stat icon={<FolderKanban />} label="Projetos em andamento" value={<CountUp id="personal:kpi-projetos" value={activeProjects.length} />} hint={late ? `${late} atrasado${late > 1 ? 's' : ''}` : undefined} />
+        <Stat icon={<TrendingUp />} label="Valor médio por venda" value={<CountUp id="personal:kpi-ticket" value={sum.avgTicket} format={money} />} hint="Vendas fechadas no período" />
       </div>
 
       <div className="dash-grid">

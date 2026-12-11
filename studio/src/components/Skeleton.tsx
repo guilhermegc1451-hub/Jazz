@@ -14,7 +14,7 @@ const VARIANT: Record<string, Variant> = {
 const Line = ({ w, h = 12 }: { w: string; h?: number }) => <span className="sk" style={{ width: w, height: h }} />;
 
 /** Placeholder shaped like the page while Supabase answers, so nothing jumps when data arrives. */
-export function PageSkeleton({ page }: { page: string }) {
+export function PageSkeleton({ page, ws }: { page: string; ws?: string }) {
   const v = VARIANT[page] ?? 'list';
   return (
     <div className="page-skeleton" data-variant={v} data-testid="page-skeleton" aria-busy="true" aria-label="Carregando">
@@ -26,8 +26,8 @@ export function PageSkeleton({ page }: { page: string }) {
       </header>
       {v === 'dashboard' && (
         <>
-          <div className="stats kpis">
-            {[0, 1, 2, 3].map((i) => (
+          <div className={ws === 'personal' ? 'stats cols-3 kpis' : 'stats kpis'}>
+            {(ws === 'personal' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3]).map((i) => (
               <div key={i} className="stat sk-stack">
                 <Line w="60%" />
                 <Line w="45%" h={26} />

@@ -119,7 +119,7 @@ function Guard({ children }: { children: React.ReactNode }) {
   const { loading, error, reload } = useStore();
   const route = useRoute();
   if (error) return <Empty title="Erro ao carregar dados" text={error} action={<Button onClick={reload}>Tentar novamente</Button>} />;
-  if (loading) return <PageSkeleton page={route.page} />;
+  if (loading) return <PageSkeleton page={route.page} ws={route.ws} />;
   return (
     <>
       <SchemaNotice />
