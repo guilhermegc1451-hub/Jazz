@@ -6,7 +6,8 @@ import { isoDateTime, matches } from '../../lib/format';
 import { readImageMeta } from '../../lib/image';
 import { MEDIA_CATEGORY_LABEL, PUBLICATION_STATUS_LABEL } from '../../lib/labels';
 import { attempt, useStore } from '../../lib/store';
-import { MEDIA_CATEGORIES, PUBLICATION_STATUSES, type MediaCategory, type MediaItem, type Publication, type PublicationStatus } from '../../lib/types';
+import { MEDIA_CATEGORIES, PUBLICATION_FORMATS, PUBLICATION_STATUSES, type MediaCategory, type MediaItem, type Publication, type PublicationFormat, type PublicationStatus } from '../../lib/types';
+import { FORMAT_LABEL } from './PubThumb';
 
 /** Upload files into the media library; returns the created media items. */
 export function useMediaUpload() {
@@ -109,6 +110,7 @@ export interface PublicationDraft {
   media_path: string | null;
   media_width: number | null;
   media_height: number | null;
+  format: PublicationFormat;
 }
 
 export function draftFrom(p?: Partial<Publication>, date?: string): PublicationDraft {
@@ -124,11 +126,13 @@ export function draftFrom(p?: Partial<Publication>, date?: string): PublicationD
     media_path: p?.media_path ?? null,
     media_width: p?.media_width ?? null,
     media_height: p?.media_height ?? null,
+    format: p?.format ?? 'feed',
   };
 }
 
 export function PublicationForm({ publication, initialDate, preset, onClose }: { publication?: Publication; initialDate?: string; preset?: Partial<Publication>; onClose: () => void }) {
-  const { data, create, update } = useStore();
+  const { data, create, update, schema } = useStore();
+  const hasFormat = !schema.missingColumns.marketing_publications?.includes('format');
   const [d, setD] = useState<PublicationDraft>(() => draftFrom(publication || preset, initialDate));
   const [picker, setPicker] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -148,6 +152,7 @@ export function PublicationForm({ publication, initialDate, preset, onClose }: {
         media_path: d.media_path,
         media_width: d.media_width,
         media_height: d.media_height,
+        format: d.format,
       };
       if (publication) await update('marketing_publications', publication.id, row);
       else await create('marketing_publications', row);
@@ -204,7 +209,14 @@ export function PublicationForm({ publication, initialDate, preset, onClose }: {
                 ))}
               </datalist>
             </Field>
-            <Field label="Status">
+            {hasFormat && (
+              <Field label="Formato" group>
+                <div data-testid="pub-format">
+                  <Segmented value={d.format} onChange={(v) => set('format', v)} options={PUBLICATION_FORMATS.map((f) => ({ value: f, label: FORMAT_LABEL[f] }))} />
+                </div>
+              </Field>
+            )}
+            <Field label="Status" group>
               <Segmented value={d.status} onChange={(v) => set('status', v)} options={PUBLICATION_STATUSES.map((s) => ({ value: s, label: PUBLICATION_STATUS_LABEL[s] }))} />
             </Field>
           </div>

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Clapperboard, Plus, StickyNote, Trash2 } from 'lucide-react';
-import { Badge, Button, confirmDialog, Field, FormModal, PageHeader, Thumb } from '../../components/ui';
+import { Badge, Button, confirmDialog, Field, FormModal, PageHeader } from '../../components/ui';
 import { fmtDate, fmtTime, isoDate, MONTHS, parseLocal, today, WEEKDAYS } from '../../lib/format';
 import { useOpenParam, usePrefs } from '../../lib/hooks';
 import { PUB_TONE, PUBLICATION_STATUS_LABEL } from '../../lib/labels';
@@ -8,6 +8,7 @@ import { href } from '../../lib/router';
 import { attempt, useStore } from '../../lib/store';
 import type { CalendarNote, Publication } from '../../lib/types';
 import { PublicationForm } from './shared';
+import { PubThumb } from './PubThumb';
 
 export function CalendarPage() {
   const { data, remove } = useStore();
@@ -111,12 +112,12 @@ export function CalendarPage() {
                 <button key={i} className="cal-cell" data-today={d === t} data-selected={d === selected} onClick={() => setSelected(d)} onDoubleClick={() => setPubForm({ date: d })}>
                   <span className="cal-num num">{dayNum}</span>
                   <div className="cal-marks">
-                    {pubs.slice(0, 3).map((p) => (
-                      <span key={p.id} className="cal-pill" data-status={p.status}>
-                        <span className="truncate">{p.title}</span>
+                    {pubs.slice(0, 3).map((p, i) => (
+                      <span key={p.id} className="cal-thumb" data-status={p.status} data-extra={i >= 2} title={p.title}>
+                        <PubThumb pub={p} size={22} />
                       </span>
                     ))}
-                    {pubs.length > 3 && <span className="faint" style={{ fontSize: 11 }}>+{pubs.length - 3}</span>}
+                    {pubs.length > 3 && <span className="cal-more num">+{pubs.length - 3}</span>}
                   </div>
                   <div className="cal-dots">
                     {pubs.length > 0 && <span title={`${pubs.length} publicações`} className="dot post">{pubs.length}</span>}
@@ -155,7 +156,7 @@ export function CalendarPage() {
             {dayPubs.length === 0 && <div className="faint" style={{ fontSize: 13 }}>Nenhuma publicação neste dia.</div>}
             {dayPubs.map((p) => (
               <button key={p.id} className="day-item" onClick={() => setPubForm({ pub: p })}>
-                <Thumb path={p.media_path} ratio="3 / 4" style={{ width: 36, borderRadius: 4, flexShrink: 0 }} />
+                <PubThumb pub={p} size={40} />
                 <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
                   <div className="truncate" style={{ fontSize: 13 }}>{p.title}</div>
                   <div className="faint" style={{ fontSize: 12 }}>{fmtTime(p.scheduled_at)}</div>

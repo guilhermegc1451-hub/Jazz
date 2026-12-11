@@ -80,7 +80,20 @@ export function Loading() {
 }
 
 /* ---------------- Form fields ---------------- */
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/**
+ * Labelled form field. Use `group` when the control is a set of buttons (Segmented):
+ * a <label> would lend its whole text to the first button's accessible name.
+ */
+export function Field({ label, hint, children, group }: { label: string; hint?: string; children: ReactNode; group?: boolean }) {
+  const id = useId();
+  if (group)
+    return (
+      <div className="field" role="group" aria-labelledby={id}>
+        <span id={id}>{label}</span>
+        {children}
+        {hint && <small>{hint}</small>}
+      </div>
+    );
   return (
     <label className="field">
       <span>{label}</span>

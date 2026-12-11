@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, CalendarDays, CheckCircle2, Clapperboard, Lightbulb, ListChecks, Plus } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Check, CheckCircle2, Clapperboard, Lightbulb, ListChecks, Plus } from 'lucide-react';
 import { CountUp } from '../../components/CountUp';
+import { FORMAT_LABEL, PubThumb, pubFormat } from './PubThumb';
 import { Badge, Button, Empty, PageHeader, Stat, Thumb } from '../../components/ui';
 import { addDays, fmtDate, fmtRelative, fmtTime, isoDate, MONTHS, parseLocal, today, WEEKDAYS } from '../../lib/format';
 import { usePrefs } from '../../lib/hooks';
@@ -218,9 +219,19 @@ function WeekStrip({ from, onOpen }: { from: Date; onOpen: (p: Publication) => v
               </a>
               <div className="week-items">
                 {dayPubs.slice(0, 3).map((p) => (
-                  <button key={p.id} className="week-pub" data-status={p.status} onClick={() => onOpen(p)} title={`${fmtTime(p.scheduled_at)} · ${p.title}`}>
-                    <span className="num">{fmtTime(p.scheduled_at)}</span>
-                    <span className="truncate">{p.title}</span>
+                  <button
+                    key={p.id}
+                    className="week-pub"
+                    data-status={p.status}
+                    onClick={() => onOpen(p)}
+                    title={`${fmtTime(p.scheduled_at)} · ${p.title}`}
+                    aria-label={`${fmtTime(p.scheduled_at)} · ${p.title} · ${FORMAT_LABEL[pubFormat(p)]}${p.status === 'publicado' ? ' · publicada' : ''}`}
+                  >
+                    <PubThumb pub={p} size={40} />
+                    <span className="num">
+                      {fmtTime(p.scheduled_at)}
+                      {p.status === 'publicado' && <Check aria-hidden />}
+                    </span>
                   </button>
                 ))}
                 {dayPubs.length > 3 && <a className="week-more" href={href('madeireira', 'calendario', { open: iso })}>+{dayPubs.length - 3}</a>}
