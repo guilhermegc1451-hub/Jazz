@@ -1094,3 +1094,5 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 @media (prefers-reduced-motion: reduce) {
   .pub-thumb[data-loading='true'] { animation: none; }
 }
+.check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; min-height: 44px; cursor: pointer; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }

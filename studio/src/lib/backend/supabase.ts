@@ -176,7 +176,9 @@ export class SupabaseBackend implements Backend {
 
   async list<K extends TableName>(table: K, ws: WorkspaceId) {
     const { data, error } = await this.client.from(table).select('*').eq('workspace_id', this.uuid(ws)).limit(10000);
-    if (error) throw isMissingSchema(error) ? new MissingSchemaError(table) : new BackendError(friendlyError(error.message));
+    // A missing table from a later phase is handled by the store; for the base tables the friendly
+    // "run schema.sql" message is what the person needs to see.
+    if (error) throw isMissingSchema(error) ? new MissingSchemaError(table, undefined, friendlyError(error.message)) : new BackendError(friendlyError(error.message));
     return (data || []).map((r) => this.toUi(r)) as TableMap[K][];
   }
   async insert<K extends TableName>(table: K, row: TableMap[K]) {

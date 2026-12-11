@@ -29,7 +29,8 @@ export class MissingSchemaError extends BackendError {
   constructor(
     public table: string,
     public column?: string,
+    message?: string,
   ) {
-    super(column ? `A coluna ${table}.${column} ainda não existe no banco.` : `A tabela ${table} ainda não existe no banco.`);
+    super(message ?? (column ? `A coluna ${table}.${column} ainda não existe no banco.` : `A tabela ${table} ainda não existe no banco.`));
   }
 }

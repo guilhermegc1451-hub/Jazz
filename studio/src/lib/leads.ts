@@ -66,6 +66,8 @@ export interface CloseInput {
   productName: string;
   /** YYYY-MM-DD */
   today: string;
+  /** The person said the matching customer is someone else: register a new one. */
+  newCustomer?: boolean;
 }
 export interface CloseIO {
   createCustomer(r: NewRow<Customer>): Promise<Customer>;
@@ -82,7 +84,7 @@ export type CloseResult =
  */
 export async function closeLeadFlow(input: CloseInput, io: CloseIO): Promise<CloseResult> {
   const { lead } = input;
-  let customer = matchCustomer(input.customers, lead);
+  let customer = input.newCustomer ? null : matchCustomer(input.customers, lead);
   let customerCreated = false;
   const fail = (step: 'customer' | 'sale' | 'lead', e: unknown): CloseResult => ({ ok: false, step, customerCreated, message: (e as Error)?.message || String(e) });
   if (!customer) {

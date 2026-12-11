@@ -121,3 +121,16 @@ describe('closeLeadFlow', () => {
     expect(x.createSale).not.toHaveBeenCalled();
   });
 });
+
+describe('closeLeadFlow with a different person of the same name', () => {
+  it('creates a new customer when told the match is someone else', async () => {
+    const createCustomer = vi.fn(async (r: object) => customer({ ...r, id: 'new-c' }));
+    const createSale = vi.fn(async (r: object) => ({ ...base, ...r, id: 's' }) as Sale);
+    const r = await closeLeadFlow(
+      { lead: lead({ name: 'João', phone: '' }), customers: [customer({ id: 'other', contact_name: 'João', company: 'Outra Empresa' })], amount: 100, productId: null, productName: 'Site', today: '2026-12-11', newCustomer: true },
+      { createCustomer, createSale, updateLead: vi.fn(async () => undefined) },
+    );
+    expect(r).toEqual({ ok: true, customerCreated: true });
+    expect(createSale.mock.calls[0][0]).toMatchObject({ customer_id: 'new-c' });
+  });
+});

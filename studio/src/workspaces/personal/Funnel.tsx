@@ -305,7 +305,7 @@ function CloseDialog({
 }: {
   closing: Closing;
   products: WebsiteProduct[];
-  run: (i: { amount: number; productId: string | null; productName: string }) => ReturnType<typeof closeLeadFlow>;
+  run: (i: { amount: number; productId: string | null; productName: string; newCustomer: boolean }) => ReturnType<typeof closeLeadFlow>;
   onDone: (ok: boolean) => void;
 }) {
   const { data } = useStore();
@@ -315,6 +315,7 @@ function CloseDialog({
   const [amount, setAmount] = useState<number | null>(lead.value || priceOf(product) || null);
   const [name, setName] = useState(product?.name ?? '');
   const [saving, setSaving] = useState(false);
+  const [someoneElse, setSomeoneElse] = useState(false);
   const done = useRef(false);
   const finish = (ok: boolean) => {
     if (done.current) return;
@@ -327,7 +328,7 @@ function CloseDialog({
     if (saving) return;
     if (!amount) return void toast.error('Informe o valor do negócio.');
     setSaving(true);
-    const r = await run({ amount, productId, productName: name.trim() || product?.name || 'Serviço' });
+    const r = await run({ amount, productId, productName: name.trim() || product?.name || 'Serviço', newCustomer: someoneElse });
     setSaving(false);
     if (r.ok) {
       toast.success(r.customerCreated ? 'Cliente e venda criados' : `Venda criada para o cliente ${existing?.company ?? lead.name}`);
@@ -372,7 +373,7 @@ function CloseDialog({
         }}
       >
         <p className="muted" style={{ margin: 0 }}>
-          {existing ? (
+          {existing && !someoneElse ? (
             <>
               <b>{lead.name}</b> já é cliente (<b>{existing.company}</b>). Vou criar só a venda.
             </>
@@ -382,6 +383,12 @@ function CloseDialog({
             </>
           )}
         </p>
+        {existing && (
+          <label className="check-row">
+            <input type="checkbox" checked={someoneElse} onChange={(e) => setSomeoneElse(e.target.checked)} data-testid="close-new-customer" />
+            É outra pessoa: cadastrar como cliente novo
+          </label>
+        )}
         <div className="grid-2">
           <Field label="Serviço">
             <select
