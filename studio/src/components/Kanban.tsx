@@ -181,7 +181,7 @@ export function Kanban<T extends { id: string }>({ columns, items, columnOf, ren
         screenReaderInstructions: { draggable: 'Para mover um cartão, pressione Espaço, use as setas e pressione Espaço de novo para soltar. Esc cancela.' },
       }}
     >
-      <div className="kanban" role="region" aria-label={label} data-testid={testid}>
+      <div className="kanban" role="region" aria-label={label} data-testid={testid} data-dragging={active != null}>
         {columns.map((c) => (
           <Column key={c.id} col={c} ids={layout[c.id] ?? []} empty={empty?.(c.id)}>
             {(layout[c.id] ?? []).map((id) => {
@@ -241,7 +241,11 @@ function Card({ id, label, onOpen, children }: { id: string; label: string; onOp
       }}
       onKeyDown={(e) => {
         listeners?.onKeyDown?.(e);
-        if (!dragging && e.key === 'Enter' && e.target === e.currentTarget) onOpen?.();
+        if (!dragging && e.key === 'Enter' && e.target === e.currentTarget && onOpen) {
+          // Consume the key: otherwise its keypress lands in the editor's first field and submits it.
+          e.preventDefault();
+          onOpen();
+        }
       }}
     >
       {children}

@@ -26,6 +26,7 @@ import { Planning } from './workspaces/madeireira/Planning';
 import { Reports } from './workspaces/madeireira/Reports';
 import { PDashboard } from './workspaces/personal/Dashboard';
 import { Sales } from './workspaces/personal/Sales';
+import { Funnel } from './workspaces/personal/Funnel';
 import { Customers } from './workspaces/personal/Customers';
 import { Products } from './workspaces/personal/Products';
 import { Pricing } from './workspaces/personal/Pricing';
@@ -47,6 +48,7 @@ const PAGES: Record<WorkspaceId, Record<string, ComponentType>> = {
   },
   personal: {
     dashboard: PDashboard,
+    funil: Funnel,
     vendas: Sales,
     clientes: Customers,
     sites: Products,

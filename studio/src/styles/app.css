@@ -1045,4 +1045,29 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 @media (max-width: 640px) {
   .kanban { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 0 16px; }
   .kanban-col { scroll-snap-align: start; }
+  /* Auto-scroll moves a few pixels at a time; mandatory snapping would turn each step into a whole column. */
+  .kanban[data-dragging='true'] { scroll-snap-type: none; }
 }
+
+/* ---------- funil ---------- */
+.lead-card { display: grid; gap: 4px; }
+.lead-card-top { display: flex; align-items: baseline; gap: 8px; }
+.lead-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.lead-value { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.lead-company { font-size: 12px; overflow-wrap: anywhere; }
+.lead-card-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; min-height: 32px; }
+.lead-card-foot > .faint { flex: 1; min-width: 0; }
+.lead-wa, .lead-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; color: var(--text); text-decoration: none; }
+.lead-wa { width: 32px; height: 32px; justify-content: center; border-radius: 50%; border: 1px solid var(--border); }
+.lead-wa::before { content: ''; position: absolute; inset: -6px; }
+.lead-wa svg { width: 16px; height: 16px; }
+.lead-chip { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
+.lead-chip svg { width: 13px; height: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  .lead-wa:hover { border-color: var(--border-strong); }
+}
+.lost-list { margin-bottom: 16px; padding: 6px 16px; }
+.lost-list ul { list-style: none; margin: 0; padding: 0; }
+.lost-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.lost-list li:last-child { border-bottom: 0; }
+.lost-list li > span:first-child { flex: 1; min-width: 0; }

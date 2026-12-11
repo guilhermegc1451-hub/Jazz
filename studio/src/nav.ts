@@ -1,5 +1,5 @@
 import {
-  BarChart3, Building2, Briefcase, CalendarDays, CircleDollarSign, Clapperboard, FolderKanban, Globe, History, Images,
+  BarChart3, Building2, Filter, Briefcase, CalendarDays, CircleDollarSign, Clapperboard, FolderKanban, Globe, History, Images,
   LayoutGrid, LayoutDashboard, Lightbulb, ListChecks, Receipt, Tags, Users, type LucideIcon,
 } from 'lucide-react';
 import type { WorkspaceId } from './lib/types';
@@ -52,8 +52,9 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDef> = {
     wordmark: jazzbitLogo,
     nav: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+      { id: 'funil', label: 'Funil', icon: Filter, mobile: true },
       { id: 'vendas', label: 'Vendas', icon: Receipt, mobile: true },
-      { id: 'clientes', label: 'Clientes', icon: Users, mobile: true },
+      { id: 'clientes', label: 'Clientes', icon: Users },
       { id: 'sites', label: 'Meus Sites', icon: Globe },
       { id: 'precos', label: 'Tabela de Preços', icon: Tags },
       { id: 'projetos', label: 'Projetos', icon: FolderKanban, mobile: true },
