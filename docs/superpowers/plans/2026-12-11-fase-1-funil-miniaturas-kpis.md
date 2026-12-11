@@ -122,7 +122,7 @@
 **Interfaces** (`leads.ts`):
 - `BOARD_STAGES: LeadStage[] = ['prospeccao','whatsapp','proposta','fechado']`.
 - `STAGE_LABEL: Record<LeadStage,string>` = Prospecção, Contato WhatsApp, Proposta, Fechado, Perdido.
-- `funnelStats(leads: Lead[]): { byStage: Record<LeadStage,{count:number; total:number}>; conversion: number | null }`: conversão = fechado ÷ (todos exceto zero leads); `null` sem leads.
+- `funnelStats(leads: Lead[]): { byStage: Record<LeadStage,{count:number; total:number}>; conversion: number | null }`: conversão = fechados ÷ total de leads (perdidos incluídos); `null` sem leads.
 - `daysInStage(l: Lead, today: Date): number`, a partir de `stage_changed_at`, em dias inteiros.
 - `positionBetween(before?: number, after?: number): number`: meio; sem vizinhos 1000; só antes → +1000; só depois → −1000.
 - `matchCustomer(customers: Customer[], lead: Pick<Lead,'phone'|'company'|'name'>): Customer | null`:
@@ -220,7 +220,7 @@
 
 **Files:**
 - Create: `studio/src/workspaces/personal/Funnel.tsx`
-- Modify: `studio/src/nav.ts` (item `{ id: 'funil', label: 'Funil', icon: Filter, mobile: true }` depois de Dashboard; o primeiro item `mobile` sai do rodapé do celular se passar de 5 — manter Dashboard, Funil, Vendas, Clientes, Projetos)
+- Modify: `studio/src/nav.ts` (item `{ id: 'funil', label: 'Funil', icon: Filter, mobile: true }` logo depois de Dashboard; o rodapé do celular fica com 5: Dashboard, Funil, Vendas, Clientes, Projetos)
 - Modify: `studio/src/App.tsx` (rota `funil`)
 - Test: `$S/funnel-sb.cjs` (scratchpad, Playwright)
 
