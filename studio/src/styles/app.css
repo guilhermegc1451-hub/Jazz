@@ -912,3 +912,47 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 @keyframes monthIn { from { opacity: 0.2; transform: translateX(var(--month-from)); } }
 .card:has(> .cal-month) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .cal-month[data-dir] { animation: fadeOnly 150ms ease backwards; } }
+
+/* ============ Proposta em 3 etapas ============ */
+.prop-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 190px; gap: 12px; }
+.prop-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.prop-stage { --stage: var(--accent); display: flex; flex-direction: column; gap: 10px; padding: 14px; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); position: relative; }
+.prop-stage[data-stage='final'] { border-color: var(--border-strong); }
+.prop-stage-head { display: flex; align-items: center; gap: 10px; }
+.prop-step { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: rgba(var(--tint), 0.08); color: var(--text-2); flex-shrink: 0; }
+.prop-stage[data-stage='final'] .prop-step { background: var(--text); color: var(--on-primary); }
+.prop-stage-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.prop-stage-name b { font-size: 13.5px; }
+.prop-stage-name span { font-size: 11.5px; }
+.prop-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.prop-price-value { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+:root[data-theme='personal'] .prop-price-value { font-weight: 800; letter-spacing: -0.03em; }
+.prop-off { font-size: 12px; font-weight: 600; color: var(--good); background: var(--good-soft); padding: 1px 8px; border-radius: 10px; }
+.prop-off.plain { color: var(--muted); background: rgba(var(--tint), 0.06); font-weight: 500; }
+.prop-meter { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.prop-meter i { display: block; height: 100%; background: var(--text-2); border-radius: 2px; transform-origin: left; transition: transform 300ms var(--ease-out); }
+.prop-edit { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; }
+.prop-pct { position: relative; }
+.prop-pct .input { padding-right: 44px; text-align: right; }
+.prop-pct span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--faint); pointer-events: none; }
+.prop-err { font-size: 12px; color: var(--warn); margin-top: -4px; }
+.prop-text { flex: 1; min-height: 210px; font-size: 13.5px; line-height: 1.5; background: var(--surface); }
+.prop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prop-more { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 18px; font-size: 12px; }
+.link-btn { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font-size: 12px; color: var(--muted); cursor: pointer; border-radius: 4px; }
+@media (hover: hover) and (pointer: fine) { .link-btn:hover { color: var(--text); } }
+.prop-help { font-size: 12.5px; color: var(--muted); }
+.prop-help summary { cursor: pointer; color: var(--text-2); width: fit-content; }
+.prop-help p { margin: 8px 0 0; line-height: 1.6; }
+.prop-help code { font-family: var(--mono); font-size: 11.5px; padding: 1px 5px; margin: 0 2px; border-radius: 4px; background: rgba(var(--tint), 0.07); color: var(--text-2); }
+/* copy → check: the two icons crossfade in place (state change, 160ms) */
+.swap { display: inline-grid; width: 15px; height: 15px; }
+.swap svg { grid-area: 1 / 1; transition: opacity 160ms ease, transform 200ms var(--ease-out), filter 160ms ease; }
+.swap[data-on='false'] svg:last-child, .swap[data-on='true'] svg:first-child { opacity: 0; transform: scale(0.6); filter: blur(2px); }
+@media (max-width: 960px) {
+  .prop-stages { grid-template-columns: 1fr; }
+  .prop-top { grid-template-columns: 1fr 1fr; }
+  .prop-days { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) { .prop-top { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .swap svg { transition: opacity 120ms ease; transform: none !important; filter: none !important; } .prop-meter i { transition: none; } }

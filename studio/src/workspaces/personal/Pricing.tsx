@@ -7,6 +7,7 @@ import { matches, money } from '../../lib/format';
 import { useOpenParam } from '../../lib/hooks';
 import { attempt, useStore } from '../../lib/store';
 import { SiteImportButton } from './SiteImport';
+import { ProposalButton } from './Proposal';
 import { PRICING_CATEGORIES, type NewRow, type PricingEntry, type PricingExtra } from '../../lib/types';
 
 function entryText(e: PricingEntry) {
@@ -42,6 +43,7 @@ export function Pricing() {
         actions={
           <>
             <SiteImportButton />
+            {data.pricing_entries.some((e) => e.price > 0) && <ProposalButton />}
             <Button icon={<Plus />} onClick={() => setForm({})}>
               Novo preço
             </Button>
@@ -116,7 +118,10 @@ export function Pricing() {
                               <td className="right num">{e.maintenance_fee ? money(e.maintenance_fee) : '—'}</td>
                               <td style={{ fontSize: 12.5 }} className="muted">{e.extras.length ? e.extras.map((x) => `${x.label} ${money(x.value)}`).join(' · ') : '—'}</td>
                               <td className="actions-cell" onClick={(ev) => ev.stopPropagation()}>
-                                <Button size="sm" variant="ghost" iconOnly icon={<Copy />} aria-label="Copiar preço" title="Copiar preço" onClick={() => copy(entryText(e))} />
+                                <div className="row" style={{ gap: 2, justifyContent: 'flex-end' }}>
+                                  {e.price > 0 && <ProposalButton entry={e} compact />}
+                                  <Button size="sm" variant="ghost" iconOnly icon={<Copy />} aria-label="Copiar preço" title="Copiar preço" onClick={() => copy(entryText(e))} />
+                                </div>
                               </td>
                             </tr>
                           ))}
