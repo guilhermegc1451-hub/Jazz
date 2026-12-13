@@ -59,6 +59,15 @@ export interface OsmElement {
 }
 export interface OsmJson {
   elements: OsmElement[];
+  /** Overpass puts its runtime errors here (timeout, out of memory) and still answers 200. */
+  remark?: string;
+}
+
+/** True only for a real answer: a list of elements, not an error reported inside a 200. */
+function isRealAnswer(j: OsmJson | null): j is OsmJson {
+  if (!j || !Array.isArray(j.elements)) return false;
+  // A runtime error with nothing found means the server gave up, not that the area is empty.
+  return !(j.elements.length === 0 && /error/i.test(j.remark ?? ''));
 }
 
 const hasSite = (t: Tags) => !!(t.website || t['contact:website'] || t.url || t['website:menu']);
@@ -114,7 +123,13 @@ export function alreadyInFunnel(leads: Pick<Lead, 'osm_ref'>[], osm: string): bo
   return !!osm && leads.some((l) => l.osm_ref === osm);
 }
 
-export const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+// overpass.kumi.systems (now overpass.private.coffee) answered every query with a database error
+// page in Dec 2026; maps.mail.ru answers browsers from any site. private.coffee stays last in case it comes back.
+export const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
 
 /** Asks each Overpass server in turn; throws Error('busy') when none answers. */
 export async function fetchProspects(query: string, fetchFn: typeof fetch = fetch): Promise<OsmJson> {
@@ -132,7 +147,7 @@ export async function fetchProspects(query: string, fetchFn: typeof fetch = fetc
         }).then(async (res) => (res.ok ? ((await res.json()) as OsmJson) : null)),
         late,
       ]);
-      if (r) return r;
+      if (isRealAnswer(r)) return r;
     } catch {
       // try the next server
     } finally {

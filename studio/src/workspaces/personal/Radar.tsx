@@ -36,6 +36,8 @@ const session = {
   pins: [] as Area[],
   results: [] as Prospect[],
   resultCountry: 'br' as Country,
+  /** What the last search got from the map before the keyword filter (null: no search yet). */
+  lastScan: null as null | { raw: number; keyword: string },
 };
 function useSession<K extends keyof typeof session>(key: K) {
   const [v, setV] = useState(session[key]);
@@ -67,6 +69,7 @@ export function Radar() {
   const [showRes, setShowRes] = useState(true);
   const [results, setResults] = useSession('results');
   const [resultCountry, setResultCountry] = useSession('resultCountry');
+  const [lastScan, setLastScan] = useSession('lastScan');
   const [scanning, setScanning] = useState(false);
   const [locating, setLocating] = useState(false);
   const [sent, setSent] = useState<Set<string>>(() => new Set());
@@ -77,6 +80,16 @@ export function Radar() {
   const nome = (user?.name ?? prefs.displayName).trim().split(/\s+/)[0] || '';
   const shown = useMemo(() => filterByQual(results, qual), [results, qual]);
   const searches = useMemo(() => [...data.prospect_searches].sort((a, b) => b.created_at.localeCompare(a.created_at)), [data.prospect_searches]);
+  const empty = results.length
+    ? { title: 'Nenhuma empresa nesse filtro', hint: 'Troque a qualificação para "Todas" ou marque outra área.' }
+    : lastScan?.raw
+      ? { title: `Nenhum nome com “${lastScan.keyword}” nessa área`, hint: 'Apague a palavra-chave para ver todas as empresas da área, ou tente outra palavra.' }
+      : lastScan
+        ? {
+            title: 'O mapa não tem empresas cadastradas aqui',
+            hint: 'Os dados vêm do OpenStreetMap, que tem poucas empresas em bairros residenciais e cidades pequenas. Vá para o centro da cidade, afaste um pouco o mapa ou use “Todos os segmentos”.',
+          }
+        : { title: 'O radar está pronto.', hint: 'Escolha a cidade, marque áreas no mapa (ou só navegue até elas) e toque em Mapear.' };
   const inFunnel = (r: Prospect) => sent.has(r.osm) || alreadyInFunnel(data.leads, r.osm);
 
   const goTo = async () => {
@@ -112,6 +125,12 @@ export function Radar() {
       const found = parseElements(json, { keyword, fallbackCity: loc });
       setResults(found);
       setResultCountry(country);
+      setLastScan({ raw: json.elements.length, keyword: keyword.trim() });
+      if (!found.length) {
+        // Nothing to keep: an empty search would only clutter the saved list.
+        toast(json.elements.length ? `Nenhum nome com “${keyword.trim()}” nessa área` : 'Nenhuma empresa cadastrada no mapa nessa área');
+        return;
+      }
       toast.success(`${found.length} ${found.length === 1 ? 'empresa mapeada' : 'empresas mapeadas'}`);
       if (canSave) {
         const label = `${SEGMENTS[segment].label} · ${loc.trim() || 'Área do mapa'}`;
@@ -167,6 +186,7 @@ export function Radar() {
     const s = searches.find((x) => x.id === id);
     if (!s) return;
     setResults(s.results);
+    setLastScan(null);
     setResultCountry((s.country as Country) || 'br');
     const pts = s.results.filter((x) => x.lat != null && x.lng != null).map((x) => [x.lat!, x.lng!] as [number, number]);
     mapRef.current?.fitPoints(pts);
@@ -331,8 +351,8 @@ export function Radar() {
         ) : (
           <div className="radar-empty">
             <Binoculars aria-hidden />
-            <b>{results.length ? 'Nenhuma empresa nesse filtro' : 'O radar está pronto.'}</b>
-            <span>{results.length ? 'Troque a qualificação para "Todas" ou marque outra área.' : 'Escolha a cidade, marque áreas no mapa (ou só navegue até elas) e toque em Mapear.'}</span>
+            <b>{empty.title}</b>
+            <span>{empty.hint}</span>
           </div>
         )}
         {shown.length > SHOW_MAX && !scanning && <p className="muted radar-more">Mostrando as {SHOW_MAX} melhores de {shown.length}. Marque uma área menor para ver o resto.</p>}

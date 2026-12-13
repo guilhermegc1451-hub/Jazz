@@ -81,7 +81,31 @@ describe('fetchProspects', () => {
     const calls: string[] = [];
     const f = (async (url: string) => (calls.push(url), res(calls.length === 1 ? 504 : 200))) as unknown as typeof fetch;
     await expect(fetchProspects('q', f)).resolves.toEqual(ok);
-    expect(calls).toEqual(['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']);
+    expect(calls).toEqual(['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']);
+  });
+  it('does not take a server error inside a 200 answer for an empty area', async () => {
+    // Overpass answers 200 with a remark and no elements when the query runs out of time or memory.
+    const found = { elements: [{ type: 'node', id: 1, tags: { name: 'Padaria' } }] };
+    const answers = [{ elements: [], remark: 'runtime error: Query timed out in "query" at line 1 after 31 seconds.' }, found];
+    const calls: string[] = [];
+    const f = (async (url: string) => (calls.push(url), new Response(JSON.stringify(answers[calls.length - 1]), { status: 200 }))) as unknown as typeof fetch;
+    await expect(fetchProspects('q', f)).resolves.toEqual(found);
+    expect(calls).toHaveLength(2);
+  });
+  it('skips a server that answers 200 with an error page instead of data', async () => {
+    const calls: string[] = [];
+    const f = (async (url: string) => {
+      calls.push(url);
+      return calls.length === 1
+        ? new Response('<html><p>Error: runtime error: open64: 2 No such file or directory</p></html>', { status: 200, headers: { 'Content-Type': 'text/html' } })
+        : new Response('{"elements":[]}', { status: 200 });
+    }) as unknown as typeof fetch;
+    await expect(fetchProspects('q', f)).resolves.toEqual({ elements: [] });
+    expect(calls).toHaveLength(2);
+  });
+  it('says the servers are busy when every answer is a runtime error', async () => {
+    const f = (async () => new Response('{"elements":[],"remark":"runtime error: Query ran out of memory"}', { status: 200 })) as unknown as typeof fetch;
+    await expect(fetchProspects('q', f)).rejects.toThrow('busy');
   });
   it('says the servers are busy when both fail', async () => {
     const f = (async () => res(504)) as unknown as typeof fetch;
