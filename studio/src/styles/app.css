@@ -1101,3 +1101,51 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 .plain-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .plain-fieldset:disabled { opacity: 0.55; }
 .field-error { color: var(--bad); font-size: 12.5px; }
+
+/* ---------- Charts (Jazzbit wallet) ---------- */
+.lc { position: relative; }
+.lc-plot { position: relative; width: 100%; }
+.lc svg { display: block; outline: none; touch-action: pan-y; cursor: crosshair; }
+.lc svg:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); border-radius: 6px; }
+.lc-grid { stroke: var(--border); stroke-width: 1; }
+.lc-grid[data-zero] { stroke: var(--border-strong); }
+.lc-axis { fill: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lc-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.lc-line[data-dashed] { stroke-dasharray: 5 5; }
+[data-tone='primary'] > .lc-line { stroke: #ededed; stroke-width: 2.5; }
+[data-tone='muted'] > .lc-line { stroke: #8a8a8f; }
+.lc-fill { fill: #ededed; opacity: 0.07; }
+.lc-series { animation: lcIn 320ms var(--ease-out) both; }
+@keyframes lcIn { from { opacity: 0; transform: translateY(6px); } }
+.lc-cross { stroke: var(--border-strong); stroke-width: 1; }
+.lc-dot { stroke: var(--surface); stroke-width: 2; }
+.lc-dot[data-tone='primary'] { fill: #ededed; }
+.lc-dot[data-tone='muted'] { fill: #8a8a8f; }
+.lc-tip {
+  position: absolute; top: 0; left: 0; width: 180px; pointer-events: none;
+  display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px;
+  background: var(--surface-3); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+  font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.lc-tip span { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.lc-tip i, .lc-legend i { display: inline-block; width: 14px; height: 0; border-top: 2.5px solid #ededed; flex: none; }
+.lc-tip i[data-tone='muted'], .lc-legend i[data-tone='muted'] { border-top-color: #8a8a8f; }
+.lc-tip i[data-dashed], .lc-legend i[data-dashed] { border-top-style: dashed; }
+.lc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.lc-legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+.mbars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.mbar { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; min-width: 0; }
+.mbar-value { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.mbar-track { position: relative; width: 100%; max-width: 46px; display: flex; align-items: flex-end; }
+.mbar-track::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--surface-3); }
+.mbar-fill { position: relative; display: block; width: 100%; height: 100%; border-radius: 4px 4px 2px 2px; background: #5a5a5f; transform-origin: bottom; animation: mbarIn 380ms var(--ease-out) both; }
+.mbar[data-current] .mbar-fill { background: #ededed; }
+.mbar[data-current] .mbar-value { color: var(--text); font-weight: 600; }
+.mbar[data-neg] .mbar-fill { background: transparent; border: 1.5px dashed var(--bad); }
+.mbar-label { font-size: 12px; color: var(--muted); }
+.mbar[data-current] .mbar-label { color: var(--text); }
+@keyframes mbarIn { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .lc-series, .mbar-fill { animation: none; }
+}
