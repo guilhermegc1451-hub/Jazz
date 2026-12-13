@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { alreadyInFunnel, buildQuery, fetchProspects, filterByQual, parseElements, scoreOf, SEGMENTS } from './radar';
 import type { Lead, Prospect } from './types';
 
@@ -92,5 +92,33 @@ describe('fetchProspects', () => {
       throw new TypeError('Failed to fetch');
     }) as unknown as typeof fetch;
     await expect(fetchProspects('q', f)).rejects.toThrow('busy');
+  });
+});
+
+describe('fetchProspects in a viewer that forwards fetch', () => {
+  it('sends nothing that cannot be copied (no AbortSignal)', async () => {
+    const fetchFn = (async (_u: string, init?: RequestInit) => {
+      // A postMessage bridge structured-clones the request; browsers refuse to clone an AbortSignal.
+      if (init?.signal) throw new DOMException('AbortSignal object could not be cloned.', 'DataCloneError');
+      structuredClone(init);
+      return new Response(JSON.stringify({ elements: [] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    await expect(fetchProspects('q', fetchFn)).resolves.toEqual({ elements: [] });
+  });
+  it('gives up on a server that never answers and tries the next one', async () => {
+    vi.useFakeTimers();
+    try {
+      const hits: string[] = [];
+      const fetchFn = ((u: string) => {
+        hits.push(u);
+        return hits.length === 1 ? new Promise<Response>(() => {}) : Promise.resolve(new Response('{"elements":[]}', { status: 200 }));
+      }) as unknown as typeof fetch;
+      const p = fetchProspects('q', fetchFn);
+      await vi.advanceTimersByTimeAsync(35_000);
+      await expect(p).resolves.toEqual({ elements: [] });
+      expect(hits).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

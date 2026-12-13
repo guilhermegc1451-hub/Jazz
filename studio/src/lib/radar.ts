@@ -119,20 +119,24 @@ export const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'h
 /** Asks each Overpass server in turn; throws Error('busy') when none answers. */
 export async function fetchProspects(query: string, fetchFn: typeof fetch = fetch): Promise<OsmJson> {
   for (const url of OVERPASS_ENDPOINTS) {
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctl ? setTimeout(() => ctl.abort(), 35_000) : null;
+    // The timeout is a race, not an AbortSignal: viewers that forward fetch through
+    // postMessage cannot copy a signal and would refuse the whole request.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<null>((res) => (timer = setTimeout(() => res(null), 35_000)));
     try {
-      const r = await fetchFn(url, {
-        method: 'POST',
-        body: `data=${encodeURIComponent(query)}`,
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        signal: ctl?.signal,
-      });
-      if (r.ok) return (await r.json()) as OsmJson;
+      const r = await Promise.race([
+        fetchFn(url, {
+          method: 'POST',
+          body: `data=${encodeURIComponent(query)}`,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        }).then(async (res) => (res.ok ? ((await res.json()) as OsmJson) : null)),
+        late,
+      ]);
+      if (r) return r;
     } catch {
       // try the next server
     } finally {
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
     }
   }
   throw new Error('busy');
