@@ -11,6 +11,7 @@ import { WORKSPACES } from '../nav';
 import { canImport, canManageUsers } from '../lib/auth';
 import { useAccess } from '../lib/user-context';
 import { MyAccount, UsersSection } from './Access';
+import { JazzSettingsSection } from './JazzSettings';
 import { SbAccount, SbTeam } from './Team';
 import type { SupabaseBackend } from '../lib/backend/supabase';
 import { supabaseConfig } from '../lib/backend/config';
@@ -202,6 +203,8 @@ export function Settings() {
             </Field>
           </div>
         </section>
+
+        {ws === 'personal' && <JazzSettingsSection />}
 
         <section className="card stack">
           <div className="row">
