@@ -46,8 +46,8 @@ export function CountUp({ value, format = String, id }: { value: number; format?
  * A number that glides to its new value whenever it changes (e.g. switching the period).
  * Interruptible: a new value starts from whatever is on screen right now.
  */
-export function Tween({ value, format = String, duration = 320, initial }: { value: number; format?: (n: number) => string; duration?: number; /** first number shown, e.g. 0 to count up on entry */ initial?: number }) {
-  const [shown, setShown] = useState(initial ?? value);
+export function Tween({ value, format = String, duration = 320 }: { value: number; format?: (n: number) => string; duration?: number }) {
+  const [shown, setShown] = useState(value);
   const shownRef = useRef(value);
   shownRef.current = shown;
 

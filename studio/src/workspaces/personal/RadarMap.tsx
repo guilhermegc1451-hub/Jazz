@@ -40,7 +40,26 @@ const RadarMap = forwardRef<RadarMapHandle, Props>(function RadarMap({ mode, pin
     if (!el.current || map.current) return;
     // A page that scrolls: the wheel scrolls the page, the buttons zoom the map.
     const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true }).setView(lastView?.center ?? START, lastView?.zoom ?? 14);
-    L.control.zoom({ position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(m);
+    // Leaflet drops a zoom click that lands while it is still zooming. The buttons keep the
+    // zoom the person asked for, and when one animation ends the map carries on to it.
+    let target: number | null = null;
+    const step = (d: number) => {
+      target = Math.min(m.getMaxZoom(), Math.max(m.getMinZoom(), (target ?? m.getZoom()) + d));
+      m.setZoom(target);
+    };
+    m.on('zoomend', () => {
+      if (target != null && m.getZoom() !== target) m.setZoom(target);
+      else target = null;
+    });
+    const Zoom = L.Control.Zoom.extend({
+      _zoomIn(e: MouseEvent) {
+        step(e.shiftKey ? 3 : 1);
+      },
+      _zoomOut(e: MouseEvent) {
+        step(e.shiftKey ? -3 : -1);
+      },
+    });
+    new Zoom({ position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' } as L.Control.ZoomOptions).addTo(m);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
       subdomains: 'abcd',

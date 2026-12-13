@@ -73,7 +73,7 @@ export function Today() {
       <section className="today-hero" aria-label="Valor vendido hoje">
         <span className="today-label">Valor vendido registrado</span>
         <span className="today-total" data-testid="today-total">
-          <Tween value={t.total} format={money} initial={0} duration={600} />
+          <Tween value={t.total} format={money} />
         </span>
         <span className="today-compare" data-testid="today-compare">
           <b data-down={pct < 0 || undefined}>

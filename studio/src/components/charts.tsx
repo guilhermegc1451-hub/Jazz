@@ -191,7 +191,7 @@ export function MonthBars({ items, format, fullFormat = format, height = 170, te
             {format(it.value)}
           </span>
           <span className="mbar-track" aria-hidden>
-            <span className="mbar-fill" style={{ transform: `scaleY(${it.value === 0 ? 0 : Math.max(0.02, Math.abs(it.value) / max)})`, animationDelay: `${i * 40}ms` }} />
+            <span className="mbar-fill" style={{ transform: `scaleY(${it.value === 0 ? 0 : Math.max(0.02, Math.abs(it.value) / max)})` }} />
           </span>
           <span className="mbar-label" aria-hidden>
             {it.label}

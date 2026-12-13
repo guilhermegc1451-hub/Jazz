@@ -18,8 +18,6 @@ import { CustomerForm, SaleForm } from './shared';
 // Kept for the session: coming back to the dashboard shows the same view.
 let sessionPeriod: Period = 180;
 let sessionCur: Currency = 'BRL';
-let entered = false;
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ALL = ['0000-01-01', '9999-12-31'] as const;
 const compact = (cents: number, cur: Currency, s: JazzSettings) => {
@@ -49,8 +47,6 @@ export function WalletSection() {
   const [cur, setCurState] = useState<Currency>(sessionCur);
   const [form, setForm] = useState<'sale' | 'customer' | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
-  const [enter] = useState(() => !entered && !reduced());
-  entered = true;
   const chips = useRef<HTMLDivElement>(null);
   // On a phone the period chips scroll sideways: start with the chosen one in view.
   useLayoutEffect(() => {
@@ -115,7 +111,7 @@ export function WalletSection() {
               <span className="wallet-label">Lucro estimado</span>
               <div className="wallet-row">
                 <span className="wallet-big" data-testid="wallet-profit">
-                  <Tween value={total.profit} format={fmt} initial={enter ? 0 : undefined} duration={enter ? 600 : 320} />
+                  <Tween value={total.profit} format={fmt} />
                 </span>
                 <Delta pct={pctChange(thisMonth.profit, lastMonth.profit)} suffix=" no mês" />
               </div>
