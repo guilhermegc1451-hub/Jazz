@@ -14,6 +14,7 @@ import { PROJECT_STATUSES, type Project } from '../../lib/types';
 import { ACTIVE, deadlineLabel, URGENCY, urgencyOf, WAITING, type Urgency } from '../../lib/projects';
 import { greeting } from '../madeireira/Dashboard';
 import { SaleForm } from './shared';
+import { WalletSection } from './Wallet';
 
 export function PDashboard() {
   const { data } = useStore();
@@ -78,6 +79,7 @@ export function PDashboard() {
           </Button>
         }
       />
+      <WalletSection />
       <div className="toolbar">
         <DateRangeFilter ctl={range} />
       </div>

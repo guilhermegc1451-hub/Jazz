@@ -180,12 +180,12 @@ export function LineChart({
   );
 }
 
-export function MonthBars({ items, format, height = 170, testid }: { items: { label: string; value: number; current: boolean }[]; format: (v: number) => string; height?: number; testid?: string }) {
+export function MonthBars({ items, format, fullFormat = format, height = 170, testid }: { items: { label: string; value: number; current: boolean }[]; format: (v: number) => string; /** exact value for screen readers */ fullFormat?: (v: number) => string; height?: number; testid?: string }) {
   const max = Math.max(1, ...items.map((i) => Math.abs(i.value)));
   return (
     <div className="mbars" style={{ height }} role="list" data-testid={testid}>
       {items.map((it, i) => (
-        <div key={it.label + i} className="mbar" role="listitem" aria-label={`${it.label}: ${format(it.value)}`} data-current={it.current || undefined} data-neg={it.value < 0 || undefined}>
+        <div key={it.label + i} className="mbar" role="listitem" aria-label={`${it.label}: ${fullFormat(it.value)}`} data-current={it.current || undefined} data-neg={it.value < 0 || undefined}>
           <span className="mbar-value num" aria-hidden>
             {format(it.value)}
           </span>

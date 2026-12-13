@@ -118,7 +118,7 @@ export function SearchInput({ value, onChange, placeholder = 'Buscar…' }: { va
  * object moving instead of one button dimming and another lighting up. The thumb
  * is placed without animation on first paint and whenever the control resizes.
  */
-export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[] }) {
+export function Segmented<T extends string>({ value, onChange, options, radio, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; /** behave as a radio group (arrow keys move the choice) */ radio?: boolean; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLSpanElement>(null);
   const idx = options.findIndex((o) => o.value === value);
@@ -143,13 +143,36 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
     return () => ro.disconnect();
   }, [idx, options.length]);
   return (
-    <div className="seg" role="group" ref={ref}>
+    <div
+      className="seg"
+      role={radio ? 'radiogroup' : 'group'}
+      aria-label={label}
+      ref={ref}
+      onKeyDown={
+        radio
+          ? (e) => {
+              const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+              if (!d) return;
+              e.preventDefault();
+              const next = (idx + d + options.length) % options.length;
+              onChange(options[next].value);
+              ref.current?.querySelectorAll<HTMLButtonElement>(':scope > button')[next]?.focus();
+            }
+          : undefined
+      }
+    >
       <span className="seg-thumb" ref={thumb} aria-hidden />
-      {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
+      {options.map((o) =>
+        radio ? (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}>
+            {o.label}
+          </button>
+        ) : (
+          <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+            {o.label}
+          </button>
+        ),
+      )}
     </div>
   );
 }

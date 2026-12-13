@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { countUpAt } from '../lib/countup';
+import { countUpAt, tweenAt } from '../lib/countup';
 
 const DURATION = 600;
 /** KPIs already shown this session: they never count up again. */
@@ -33,6 +33,40 @@ export function CountUp({ value, format = String, id }: { value: number; format?
       setShown(value);
     };
   }, [id, value]);
+
+  return (
+    <span className="num">
+      <span className="sr-only">{format(value)}</span>
+      <span aria-hidden>{format(shown)}</span>
+    </span>
+  );
+}
+
+/**
+ * A number that glides to its new value whenever it changes (e.g. switching the period).
+ * Interruptible: a new value starts from whatever is on screen right now.
+ */
+export function Tween({ value, format = String, duration = 320, initial }: { value: number; format?: (n: number) => string; duration?: number; /** first number shown, e.g. 0 to count up on entry */ initial?: number }) {
+  const [shown, setShown] = useState(initial ?? value);
+  const shownRef = useRef(value);
+  shownRef.current = shown;
+
+  useEffect(() => {
+    const from = shownRef.current;
+    if (from === value || reduced()) {
+      setShown(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = (now - start) / duration;
+      setShown(tweenAt(from, value, t));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
 
   return (
     <span className="num">

@@ -26,6 +26,15 @@ export function PageSkeleton({ page, ws }: { page: string; ws?: string }) {
       </header>
       {v === 'dashboard' && (
         <>
+          {ws === 'personal' && (
+            <div className="wallet-grid">
+              <div className="stack wallet-col">
+                <div className="card sk-block" style={{ height: 232, borderRadius: 24 }} />
+                <div className="card sk-block" style={{ height: 48, borderRadius: 16 }} />
+              </div>
+              <div className="card sk-block period-card" style={{ height: 420 }} />
+            </div>
+          )}
           <div className={ws === 'personal' ? 'stats cols-3 kpis' : 'stats kpis'}>
             {(ws === 'personal' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3]).map((i) => (
               <div key={i} className="stat sk-stack">

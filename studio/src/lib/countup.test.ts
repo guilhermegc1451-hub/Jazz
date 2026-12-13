@@ -18,3 +18,13 @@ describe('countUpAt', () => {
     expect(countUpAt(-1000, 0.5)).toBe(-875);
   });
 });
+
+describe('tweenAt', () => {
+  it('goes from the old value to the new one, eased out', async () => {
+    const { tweenAt } = await import('./countup');
+    expect(tweenAt(1000, 2000, 0)).toBe(1000);
+    expect(tweenAt(1000, 2000, 0.5)).toBe(1875);
+    expect(tweenAt(1000, 2000, 1)).toBe(2000);
+    expect(tweenAt(2000, -1000, 1.4)).toBe(-1000);
+  });
+});
