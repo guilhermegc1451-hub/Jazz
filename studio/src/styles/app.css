@@ -629,7 +629,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .nav-ico {
   width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex-shrink: 0; margin-left: -3px;
   background: rgba(var(--tint), 0.05); box-shadow: inset 0 0 0 1px rgba(var(--tint), 0.05);
-  transition: background-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 100ms var(--ease-out); /* the tile lights up at once; the pop below is the motion */
 }
 .nav-ico svg { width: 15px; height: 15px; }
 .nav-item[aria-current='page'] .nav-ico {
@@ -637,7 +637,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   animation: icoPop 280ms var(--ease-out);
 }
 .nav-item[aria-current='page'] .nav-ico svg { color: var(--accent-ink); }
-@keyframes icoPop { from { scale: 0.8; } }
+@keyframes icoPop { from { transform: scale(0.8); } }
 .nav-item[aria-current='page'] { font-weight: 550; }
 /* Icons answer the pointer: a small nudge toward the label */
 .nav-item svg { transition: color 120ms ease, transform 160ms var(--ease-out); }
@@ -647,7 +647,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .nav-item:hover svg { transform: translateX(1px); }
   .nav-item[aria-current='page']:hover svg { transform: none; }
 }
-.nav-item:active .nav-ico { scale: 0.92; transition: scale 100ms var(--ease-out); }
+.nav-item:active .nav-ico { transform: scale(0.92); }
 
 /* Leads to call today, on the Funil row */
 .nav-badge {
@@ -656,7 +656,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   background: var(--accent); color: var(--accent-ink);
   animation: badgeIn 260ms var(--ease-out) 120ms backwards;
 }
-@keyframes badgeIn { from { opacity: 0; scale: 0.6; } }
+@keyframes badgeIn { from { opacity: 0; transform: scale(0.6); } }
 
 /* Phone drawer: the panel slides (280ms) and the rows ride in just behind it, one wave,
    last row starting by ~130ms. Closing is the panel alone: everything leaves together. */
