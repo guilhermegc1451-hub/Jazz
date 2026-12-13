@@ -22,6 +22,8 @@ const EMPTY: WorkspaceData = {
   projects: [],
   expenses: [],
   leads: [],
+  workspace_settings: [],
+  prospect_searches: [],
 };
 
 export const NOUN: Record<TableName, [string, 'm' | 'f']> = {
@@ -39,6 +41,8 @@ export const NOUN: Record<TableName, [string, 'm' | 'f']> = {
   projects: ['Projeto', 'm'],
   expenses: ['Despesa', 'f'],
   leads: ['Lead', 'm'],
+  workspace_settings: ['Ajuste', 'm'],
+  prospect_searches: ['Busca', 'f'],
 };
 const verb = (t: TableName, m: string, f: string) => `${NOUN[t][0]} ${NOUN[t][1] === 'f' ? f : m}`;
 

@@ -3,8 +3,9 @@ import { useStore } from '../lib/store';
 import { pendingPhases } from '../lib/schema';
 import { CopyButton } from './ui';
 import fase1 from '../../supabase/migrations/001-fase1.sql?raw';
+import fase3 from '../../supabase/migrations/002-fase3.sql?raw';
 
-const SQL: Record<number, string> = { 1: fase1 };
+const SQL: Record<number, string> = { 1: fase1, 3: fase3 };
 
 /**
  * Shown while a phase's database update has not been run in Supabase.

@@ -224,6 +224,41 @@ export interface Lead extends BaseRow {
   customer_id: string | null;
   sale_id: string | null;
   closed_at: string | null;
+  /** Fase 3 */
+  city?: string;
+  /** yyyy-mm-dd — when to call this lead again (Fase 3) */
+  next_contact?: string | null;
+  /** OpenStreetMap reference (node/123) when the lead came from the Radar (Fase 3) */
+  osm_ref?: string;
+}
+
+/** One row per workspace; free-form settings (Fase 3). */
+export interface WorkspaceSettings extends BaseRow {
+  data: Record<string, unknown>;
+}
+
+/** A business found by the Radar (OpenStreetMap). */
+export interface Prospect {
+  osm: string;
+  name: string;
+  cat: string;
+  phone: string;
+  addr: string;
+  city: string;
+  site: boolean;
+  insta: boolean;
+  hours: boolean;
+  lat: number | null;
+  lng: number | null;
+  score: number;
+}
+
+/** A Radar search kept so its results can be reopened (Fase 3). */
+export interface ProspectSearch extends BaseRow {
+  label: string;
+  country: string;
+  segment: string;
+  results: Prospect[];
 }
 
 export interface TableMap {
@@ -241,6 +276,8 @@ export interface TableMap {
   projects: Project;
   expenses: Expense;
   leads: Lead;
+  workspace_settings: WorkspaceSettings;
+  prospect_searches: ProspectSearch;
 }
 export type TableName = keyof TableMap;
 
@@ -252,8 +289,9 @@ export const WORKSPACE_TABLES: Record<WorkspaceId, TableName[]> = {
     'marketing_ideas',
     'marketing_calendar',
     'instagram_profiles',
+    'workspace_settings',
   ],
-  personal: ['customers', 'website_products', 'pricing_entries', 'sales', 'payments', 'projects', 'expenses', 'leads'],
+  personal: ['customers', 'website_products', 'pricing_entries', 'sales', 'payments', 'projects', 'expenses', 'leads', 'workspace_settings', 'prospect_searches'],
 };
 
 export type NewRow<T extends BaseRow> = Omit<T, keyof BaseRow>;

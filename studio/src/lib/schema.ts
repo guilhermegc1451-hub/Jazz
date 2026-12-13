@@ -4,9 +4,14 @@ import type { TableName } from './types';
  * Tables and columns added after the first install. When the owner has not run
  * a phase's migration yet, the app keeps working and only hides that feature.
  */
-export const OPTIONAL: { table: TableName; column?: string; phase: 1 }[] = [
+export const OPTIONAL: { table: TableName; column?: string; phase: 1 | 3 }[] = [
   { table: 'leads', phase: 1 },
   { table: 'marketing_publications', column: 'format', phase: 1 },
+  { table: 'leads', column: 'city', phase: 3 },
+  { table: 'leads', column: 'next_contact', phase: 3 },
+  { table: 'leads', column: 'osm_ref', phase: 3 },
+  { table: 'workspace_settings', phase: 3 },
+  { table: 'prospect_searches', phase: 3 },
 ];
 
 export interface SchemaState {

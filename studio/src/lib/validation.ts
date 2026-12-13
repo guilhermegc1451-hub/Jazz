@@ -77,6 +77,9 @@ export function validate<K extends TableName>(table: K, row: Partial<TableMap[K]
     case 'leads':
       checks.push(need('name', 'Nome'), money('value', 'Valor'));
       break;
+    case 'prospect_searches':
+      checks.push(need('label', 'Nome da busca'));
+      break;
     case 'expenses':
       checks.push(need('description', 'Descrição'), date('expense_date', 'Data', true));
       if (has('amount') && (!Number.isInteger(r.amount) || (r.amount as number) <= 0)) checks.push('Valor da despesa deve ser maior que zero.');

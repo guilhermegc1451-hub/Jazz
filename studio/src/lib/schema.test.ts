@@ -54,3 +54,30 @@ describe('pendingPhases', () => {
     expect(pendingPhases({ missingTables: [], missingColumns: { marketing_publications: ['format'] } })).toEqual([1]);
   });
 });
+
+describe('phase 3 migration', () => {
+  const migration = readFileSync(new URL('../../supabase/migrations/002-fase3.sql', import.meta.url), 'utf8');
+  const schema = readFileSync(new URL('../../supabase/schema.sql', import.meta.url), 'utf8');
+  it('is also part of the full install script, verbatim', () => {
+    expect(schema).toContain(migration.trim());
+  });
+  it('covers every optional table and column of phase 3', () => {
+    const p3 = OPTIONAL.filter((x) => (x.phase as number) === 3);
+    expect(p3.length).toBe(5);
+    for (const o of p3) {
+      if (o.column) expect(migration).toContain(`add column if not exists ${o.column}`);
+      else expect(migration).toContain(`create table if not exists public.${o.table}`);
+    }
+  });
+  it('never drops or truncates data', () => {
+    expect(migration).not.toMatch(/drop\s+table|truncate|delete\s+from|drop\s+column/i);
+  });
+  it('turns on row level security for both new tables', () => {
+    expect(migration).toContain('alter table public.workspace_settings enable row level security');
+    expect(migration).toContain('alter table public.prospect_searches enable row level security');
+  });
+  it('pendingPhases points at phase 3', async () => {
+    const { pendingPhases } = await import('./schema');
+    expect(pendingPhases({ missingTables: ['prospect_searches'], missingColumns: { leads: ['next_contact'] } } as never)).toEqual([3]);
+  });
+});
