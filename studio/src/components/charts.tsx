@@ -69,8 +69,9 @@ export function LineChart({
   const ticks = Array.from({ length: 5 }, (_, k) => lo + ((hi - lo) * k) / 4);
   const step = Math.ceil(n / 6);
   const shown = labels.map((_, i) => i % step === 0 || i === n - 1);
-  // keep the last label clear of the one before it
-  if (n > 2 && step > 1 && (n - 1) % step !== 0 && (n - 1) % step < step / 2) shown[n - 1 - ((n - 1) % step)] = false;
+  // keep the last label clear of the one before it (end-anchored labels need ~48px)
+  const prev = n - 1 - ((n - 1) % step || step);
+  if (n > 2 && prev > 0 && shown[prev] && x(n - 1) - x(prev) < 48) shown[prev] = false;
 
   const indexAt = (px: number) => Math.max(0, Math.min(n - 1, Math.round(px / ((W || 1) / Math.max(1, n - 1)))));
   const onPointer = (e: PointerEvent<SVGSVGElement>) => {

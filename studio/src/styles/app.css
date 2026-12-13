@@ -1244,3 +1244,25 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
   .wallet-card { padding: 20px; min-height: 196px; }
   .period-controls .btn { width: 100%; justify-content: center; }
 }
+
+/* ---------- Vendas hoje ---------- */
+.today-head { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 8px 0 22px; }
+.today-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; color: var(--text-2); }
+.today-eyebrow i, .today-clock i, .today-compare i { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); display: inline-block; }
+.today-head h1 { margin: 0; font-family: var(--display); font-size: clamp(38px, 9vw, 56px); line-height: 1; letter-spacing: -0.035em; }
+.today-clock { display: inline-flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 12.5px; letter-spacing: 0.08em; color: var(--text-2); }
+.today-clock b { color: var(--muted); font-weight: 600; }
+.today-hero {
+  display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 18px;
+  padding: 26px 20px 28px; border-radius: 26px; border: 1px solid var(--border-strong);
+  background: radial-gradient(90% 120% at 50% 0%, #232326 0%, #0f0f10 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.today-label, .today-kicker { font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.today-total { font-family: var(--display); font-weight: 700; font-size: clamp(46px, 14vw, 76px); line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.today-compare { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; font-size: 13.5px; color: var(--muted); }
+.today-compare b { color: var(--good); font-weight: 700; }
+.today-compare b[data-down] { color: var(--bad); }
+.today-trend { display: grid; gap: 6px; margin-bottom: 18px; border-radius: 22px; grid-template-columns: minmax(0, 1fr); }
+.today-trend h2 { margin: 0; font-family: var(--display); font-size: clamp(24px, 6vw, 30px); letter-spacing: -0.02em; }
+.today-trend p { margin: 0 0 10px; font-size: 13px; }
