@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { alreadyInFunnel, buildQuery, fetchProspects, filterByQual, parseElements, scoreOf, SEGMENTS } from './radar';
+import { alreadyInFunnel, buildQuery, cartoTiles, fetchProspects, filterByQual, parseElements, scoreOf, SEGMENTS } from './radar';
 import type { Lead, Prospect } from './types';
 
 describe('buildQuery', () => {
@@ -120,5 +120,18 @@ describe('fetchProspects in a viewer that forwards fetch', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('cartoTiles', () => {
+  it('uses the keyed CARTO address, dark style, with the free one as fallback', () => {
+    expect(cartoTiles('cb1_abc')).toEqual({
+      url: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=cb1_abc',
+      fallback: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    });
+  });
+  it('without a key keeps the free address', () => {
+    expect(cartoTiles('').url).toBe('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png');
+    expect(cartoTiles(undefined).fallback).toBeNull();
   });
 });

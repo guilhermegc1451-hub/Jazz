@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { Area } from '../../lib/radar';
+import { cartoTiles, type Area } from '../../lib/radar';
 import type { Prospect } from '../../lib/types';
 
 export interface RadarMapHandle {
@@ -62,11 +62,17 @@ const RadarMap = forwardRef<RadarMapHandle, Props>(function RadarMap({ mode, pin
       },
     });
     new Zoom({ position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' } as L.Control.ZoomOptions).addTo(m);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    const tiles = cartoTiles(import.meta.env.VITE_CARTO_KEY as string | undefined);
+    const tileLayer = L.tileLayer(tiles.url, {
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
       subdomains: 'abcd',
       maxZoom: 19,
     }).addTo(m);
+    // If the keyed address fails (key revoked, limit reached), switch to the free one once.
+    if (tiles.fallback) {
+      const fallback = tiles.fallback;
+      tileLayer.once('tileerror', () => tileLayer.setUrl(fallback));
+    }
     m.attributionControl.setPrefix(false);
     pinLayer.current = L.layerGroup().addTo(m);
     resLayer.current = L.layerGroup().addTo(m);

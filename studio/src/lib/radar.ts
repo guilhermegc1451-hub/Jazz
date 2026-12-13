@@ -157,3 +157,16 @@ export async function geocode(q: string, country: string, fetchFn: typeof fetch 
   const [s, n, w, e] = j[0].boundingbox.map(Number);
   return { bbox: [s, n, w, e], label: j[0].display_name.split(',').slice(0, 2).join(',') };
 }
+
+const CARTO_FREE = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+/**
+ * Map tiles. With the CARTO key (VITE_CARTO_KEY, a browser key that is public by design, like
+ * the tile links CARTO sends) the keyed address is used; the free address stays as a fallback
+ * so the map never goes blank if the keyed one fails.
+ */
+export function cartoTiles(key: string | undefined): { url: string; fallback: string | null } {
+  const k = (key ?? '').trim();
+  if (!k) return { url: CARTO_FREE, fallback: null };
+  return { url: `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${encodeURIComponent(k)}`, fallback: CARTO_FREE };
+}
