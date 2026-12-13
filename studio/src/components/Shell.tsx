@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Plus, Search, Settings } from 'lucide-react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Bell, Check, ChevronsUpDown, LogOut, Menu, MoreHorizontal, Plus, Search, Settings, X } from 'lucide-react';
 import { ROLE_LABEL } from '../lib/auth';
 import { useAccess } from '../lib/user-context';
 import { WORKSPACES, type NavItem } from '../nav';
@@ -11,6 +11,8 @@ import { CommandPalette } from './CommandPalette';
 import { QuickAdd } from './QuickAdd';
 import { applyTheme, withThemeTransition } from '../lib/theme';
 import { useNotifications } from './notifications';
+import { dueLeads } from '../lib/wallet';
+import { today } from '../lib/format';
 
 export function Shell({ children }: { children: ReactNode }) {
   const route = useRoute();
@@ -18,8 +20,27 @@ export function Shell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [quick, setQuick] = useState(false);
+  const phone = useMedia('(max-width: 960px)');
+  const sidebarRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const badges = useNavBadges(route.ws);
 
   useEffect(() => setDrawer(false), [route.ws, route.page]);
+  // Open: focus goes into the drawer. Close: back to whatever opened it (menu or "Mais").
+  useEffect(() => {
+    if (drawer) {
+      opener.current = document.activeElement as HTMLElement | null;
+      closeRef.current?.focus({ preventScroll: true });
+      const esc = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+      document.addEventListener('keydown', esc);
+      return () => document.removeEventListener('keydown', esc);
+    }
+    const back = opener.current;
+    opener.current = null;
+    if (back && (document.activeElement === document.body || sidebarRef.current?.contains(document.activeElement))) back.focus({ preventScroll: true });
+  }, [drawer]);
+  useDrawerSwipe(sidebarRef, () => setDrawer(false));
   // palette follows the open workspace; login screens fall back to the Madeireira palette
   useLayoutEffect(() => {
     applyTheme(route.ws);
@@ -52,23 +73,29 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell" data-ws={route.ws}>
-      <aside className="sidebar" data-open={drawer} aria-label="Navegação principal">
+      <aside className="sidebar" data-open={drawer} aria-label="Navegação principal" ref={sidebarRef} inert={phone && !drawer}>
         <div className="brand">
-          <span className="brand-mark">IS</span>IDEAL STUDIO
+          <span className="brand-mark">IS</span>
+          <span className="brand-name">IDEAL STUDIO</span>
+          <button ref={closeRef} type="button" className="btn ghost icon drawer-close mobile-only" onClick={() => setDrawer(false)} aria-label="Fechar menu">
+            <X />
+          </button>
         </div>
         <WorkspaceSwitcher current={route.ws} />
-        <div className="nav-label">{route.ws === 'madeireira' ? 'Marketing' : 'Negócio'}</div>
-        <SideNav key={route.ws} items={ws.nav} wsId={route.ws} page={route.page} />
+        {!ws.nav.some((n) => n.group) && <div className="nav-label">{route.ws === 'madeireira' ? 'Marketing' : 'Negócio'}</div>}
+        <SideNav key={route.ws} items={ws.nav} wsId={route.ws} page={route.page} badges={badges} />
         <div className="sidebar-foot">
           <a className="nav-item" href={href(route.ws, 'configuracoes')} aria-current={route.page === 'configuracoes' ? 'page' : undefined}>
-            <Settings />
+            <span className="nav-ico" aria-hidden>
+              <Settings />
+            </span>
             Configurações
           </a>
           <UserChip />
           <StorageBadge />
         </div>
       </aside>
-      {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
+      <div className="scrim" data-open={drawer} onClick={() => setDrawer(false)} aria-hidden />
 
       <div className="main">
         <header className="topbar">
@@ -134,53 +161,177 @@ function usePageDirection(wsId: WorkspaceId, page: string, nav: NavItem[]): 'dow
   return dir.current;
 }
 
-/** Row pitch of the sidebar list: .nav-item height (34px) + the list gap (2px). */
-const NAV_PITCH = 36;
 /** Decelerating stagger: early rows leave quickly, the tail bunches up (caps near 130ms). */
 const navDelay = (i: number) => Math.round(130 * (1 - 0.78 ** i));
 
 /**
  * Sidebar list with one shared "active" pill. The pill is a single element that
  * slides between rows with transform, so moving from Vendas to Clientes reads as
- * one motion instead of one row fading out and another fading in. The list is
- * keyed by workspace, so switching workspace replays the staggered entrance.
+ * one motion instead of one row fading out and another fading in. Its place is
+ * measured from the active row, so group labels and the taller phone rows need no
+ * hand-kept numbers. The list is keyed by workspace, so switching workspace
+ * replays the staggered entrance; opening the phone drawer plays the same wave.
  */
-function SideNav({ items, wsId, page }: { items: NavItem[]; wsId: WorkspaceId; page: string }) {
-  const idx = items.findIndex((n) => n.id === page);
-  const last = useRef(Math.max(idx, 0));
-  if (idx >= 0) last.current = idx;
+function SideNav({ items, wsId, page, badges }: { items: NavItem[]; wsId: WorkspaceId; page: string; badges: Record<string, number> }) {
+  const rail = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ y: number; h: number } | null>(null);
+  const active = items.some((n) => n.id === page);
+  useLayoutEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    const measure = () => {
+      const row = el.querySelector<HTMLElement>('.nav-item[aria-current="page"]');
+      if (row) setPill((p) => (p && p.y === row.offsetTop && p.h === row.offsetHeight ? p : { y: row.offsetTop, h: row.offsetHeight }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [page]);
+  // Groups count as rows in the wave, so the labels arrive in reading order with their items.
+  const wave = new Map<string, number>();
+  items.reduce((r, n) => (wave.set(n.id, r + (n.group ? 1 : 0)), r + (n.group ? 2 : 1)), 0);
   return (
-    <nav className="nav-rail" aria-label="Seções">
+    <nav className="nav-rail" aria-label="Seções" ref={rail}>
       <span
         className="nav-pill"
         aria-hidden
         style={{
-          transform: `translateY(${last.current * NAV_PITCH}px)`,
-          opacity: idx < 0 ? 0 : 1,
-          animationDelay: `${navDelay(Math.max(idx, 0))}ms`,
+          transform: `translateY(${pill?.y ?? 0}px)`,
+          height: pill?.h,
+          opacity: active && pill ? 1 : 0,
+          animationDelay: `${navDelay(wave.get(page) ?? 0)}ms`,
         }}
       />
-      {items.map((n, i) => (
-        <a
-          key={n.id}
-          className="nav-item"
-          href={href(wsId, n.id)}
-          aria-current={page === n.id ? 'page' : undefined}
-          style={{ animationDelay: `${navDelay(i)}ms` }}
-        >
-          <n.icon />
-          {n.label}
-        </a>
-      ))}
+      {items.map((n) => {
+        const count = badges[n.id] ?? 0;
+        return (
+          <Fragment key={n.id}>
+            {n.group && (
+              <div className="nav-group-label" style={{ animationDelay: `${navDelay(wave.get(n.id)! - 1)}ms` }}>
+                {n.group}
+              </div>
+            )}
+            <a
+              className="nav-item"
+              href={href(wsId, n.id)}
+              aria-current={page === n.id ? 'page' : undefined}
+              aria-label={count ? `${n.label}, ${count} para chamar hoje` : undefined}
+              style={{ animationDelay: `${navDelay(wave.get(n.id)!)}ms` }}
+            >
+              <span className="nav-ico" aria-hidden>
+                <n.icon />
+              </span>
+              <span className="truncate">{n.label}</span>
+              {count > 0 && (
+                <span className="nav-badge num" key={count} data-testid={`nav-badge-${n.id}`} aria-hidden>
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
+            </a>
+          </Fragment>
+        );
+      })}
     </nav>
   );
+}
+
+/** Leads due today on the Funil row (Pessoal only, and only once the column exists). */
+function useNavBadges(wsId: WorkspaceId): Record<string, number> {
+  const { data, schema } = useStore();
+  return useMemo((): Record<string, number> => {
+    if (wsId !== 'personal' || schema.missingTables.includes('leads') || schema.missingColumns.leads?.includes('next_contact')) return {};
+    const n = dueLeads(data.leads, today()).length;
+    return n ? { funil: n } : {};
+  }, [wsId, data.leads, schema]);
+}
+
+function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    const m = matchMedia(query);
+    const sync = () => setOn(m.matches);
+    sync();
+    m.addEventListener('change', sync);
+    return () => m.removeEventListener('change', sync);
+  }, [query]);
+  return on;
+}
+
+/**
+ * Drag the open phone drawer to the left to close it. The panel follows the finger 1:1
+ * (pulling right meets rising resistance); on release a long drag or a quick flick
+ * closes it, anything else settles back. Vertical moves are left to the scroll.
+ */
+function useDrawerSwipe(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let start: { x: number; y: number; t: number; id: number } | null = null;
+    let dragging = false;
+    let dx = 0;
+    const live = () => el.dataset.open === 'true' && matchMedia('(max-width: 960px)').matches;
+    const down = (e: PointerEvent) => {
+      if (start || !live() || (e.pointerType === 'mouse' && e.button !== 0)) return; // one finger at a time
+      start = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
+      dragging = false;
+      dx = 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const mx = e.clientX - start.x;
+      const my = e.clientY - start.y;
+      if (!dragging) {
+        if (Math.abs(my) > 8 && Math.abs(my) > Math.abs(mx)) return void (start = null); // it is a scroll
+        if (Math.abs(mx) < 8 || Math.abs(mx) < Math.abs(my)) return;
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+        el.style.transition = 'none';
+      }
+      dx = mx < 0 ? mx : 24 * (1 - 1 / (1 + mx / 60)); // friction to the right, never a wall
+      el.style.transform = `translateX(${dx}px)`;
+    };
+    const up = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const went = dragging;
+      const speed = Math.abs(dx) / Math.max(1, e.timeStamp - start.t);
+      start = null;
+      dragging = false;
+      if (!went) return;
+      // The release animates from where the finger left it: the inline values go and the CSS transition takes over.
+      el.style.transition = '';
+      el.style.transform = '';
+      // A drag is not a tap: keep the click that follows it from opening a link.
+      // The browser sends that click right after the release, so the blocker only lives a moment.
+      const block = (c: MouseEvent) => (c.preventDefault(), c.stopPropagation());
+      el.addEventListener('click', block, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', block, { capture: true }), 60);
+      if (-dx > el.offsetWidth * 0.35 || (speed > 0.45 && -dx > 48)) close.current();
+    };
+    // Links would start the browser's own link drag a few pixels in and cancel ours.
+    const noNativeDrag = (e: DragEvent) => e.preventDefault();
+    el.addEventListener('dragstart', noNativeDrag);
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    return () => {
+      el.removeEventListener('dragstart', noNativeDrag);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+    };
+  }, [ref]);
 }
 
 function UserChip() {
   const { user, logout } = useAccess();
   if (!user) return null;
   return (
-    <div className="row" style={{ padding: '8px 6px 4px 10px', gap: 10 }}>
+    <div className="row user-chip">
       <span className="avatar-initial" aria-hidden>{user.name.trim()[0]?.toUpperCase() || '?'}</span>
       <span style={{ minWidth: 0, flex: 1 }}>
         <div className="truncate" style={{ fontSize: 13, fontWeight: 500 }}>{user.name}</div>
@@ -196,7 +347,8 @@ function UserChip() {
 function StorageBadge() {
   const { backend } = useStore();
   return (
-    <div className="faint" style={{ fontSize: 11.5, padding: '6px 10px' }}>
+    <div className="sync-row faint">
+      {backend.kind === 'supabase' && <span className="sync-dot" aria-hidden />}
       {backend.kind === 'supabase' ? 'Sincronizado com Supabase' : 'Dados salvos neste navegador'}
     </div>
   );

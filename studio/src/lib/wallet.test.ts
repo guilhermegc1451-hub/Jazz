@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lastMonthsProfit, pctChange, periodRange, periodSeries, profitIn, summaryText, todaySales } from './wallet';
-import type { Expense, Payment, Sale } from './types';
+import { lastMonthsProfit, pctChange, periodRange, periodSeries, profitIn, summaryText, todaySales, dueLeads } from './wallet';
+import type { Expense, Lead, Payment, Sale } from './types';
 
 const now = new Date(2026, 11, 13, 15, 30);
 const base = { workspace_id: 'personal' as const, created_at: '2026-12-01T10:00:00', updated_at: '2026-12-01T10:00:00' };
@@ -117,5 +117,20 @@ describe('summaryText', () => {
       'Serviço mais vendido: Landing page (2)',
       'Leads em aberto: 3',
     ]);
+  });
+});
+
+describe('dueLeads', () => {
+  const lead = (id: string, stage: string, next_contact: string | null) => ({ id, stage, next_contact }) as unknown as Lead;
+  it('lists open leads whose next contact is today or late, oldest first', () => {
+    const leads = [
+      lead('a', 'prospeccao', '2026-12-13'),
+      lead('b', 'proposta', '2026-12-10'),
+      lead('c', 'contato', '2026-12-14'),
+      lead('d', 'fechado', '2026-12-01'),
+      lead('e', 'perdido', '2026-12-01'),
+      lead('f', 'contato', null),
+    ];
+    expect(dueLeads(leads, '2026-12-13').map((l) => l.id)).toEqual(['b', 'a']);
   });
 });

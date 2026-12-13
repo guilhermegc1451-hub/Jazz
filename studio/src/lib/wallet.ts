@@ -1,6 +1,6 @@
 import { addDays, isoDate, money } from './format';
 import { OWED_STATUSES } from './finance';
-import type { Expense, Payment, Sale } from './types';
+import type { Expense, Lead, Payment, Sale } from './types';
 
 /**
  * Minha carteira: profit is money received (payments) minus expenses, the same
@@ -127,4 +127,11 @@ export function summaryText(label: string, r: Money, extra: { best?: [string, nu
     ...(extra.best ? [`Serviço mais vendido: ${extra.best[0]} (${extra.best[1]})`] : []),
     `Leads em aberto: ${extra.openLeads}`,
   ].join('\n');
+}
+
+/** Open leads (not closed, not lost) whose next contact is today or already late, oldest first. */
+export function dueLeads<L extends Pick<Lead, 'stage' | 'next_contact'>>(leads: L[], today: string): L[] {
+  return leads
+    .filter((l) => l.stage !== 'fechado' && l.stage !== 'perdido' && !!l.next_contact && l.next_contact <= today)
+    .sort((a, b) => a.next_contact!.localeCompare(b.next_contact!));
 }

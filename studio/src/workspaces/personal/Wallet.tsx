@@ -11,7 +11,7 @@ import { href } from '../../lib/router';
 import { useStore } from '../../lib/store';
 import { useAccess } from '../../lib/user-context';
 import { useJazzSettings } from '../../lib/use-jazz-settings';
-import { lastMonthsProfit, pctChange, periodRange, periodSeries, PERIODS, profitIn, summaryText, type Period } from '../../lib/wallet';
+import { dueLeads, lastMonthsProfit, pctChange, periodRange, periodSeries, PERIODS, profitIn, summaryText, type Period } from '../../lib/wallet';
 import { WORKSPACES } from '../../nav';
 import { CustomerForm, SaleForm } from './shared';
 
@@ -78,7 +78,7 @@ export function WalletSection() {
   const hasLeads = !schema.missingTables.includes('leads');
   const canFollow = hasLeads && !schema.missingColumns.leads?.includes('next_contact');
   const openLeads = data.leads.filter((l) => l.stage !== 'fechado' && l.stage !== 'perdido');
-  const follow = canFollow ? openLeads.filter((l) => l.next_contact && l.next_contact <= t).sort((a, b) => a.next_contact!.localeCompare(b.next_contact!)) : [];
+  const follow = canFollow ? dueLeads(data.leads, t) : [];
   const nome = firstName(user?.name ?? prefs.displayName);
 
   const copySummary = async () => {

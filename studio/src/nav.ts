@@ -14,6 +14,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   mobile?: boolean;
+  /** Starts a labelled group in the sidebar. */
+  group?: string;
 }
 export interface WorkspaceDef {
   id: WorkspaceId;
@@ -53,16 +55,16 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDef> = {
     logo: jazzbitMark,
     wordmark: jazzbitLogo,
     nav: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true, group: 'Vendas' },
       { id: 'funil', label: 'Funil', icon: Filter, mobile: true },
       { id: 'radar', label: 'Radar', icon: Radar, mobile: true },
       { id: 'vendas', label: 'Vendas', icon: Receipt, mobile: true },
       { id: 'hoje', label: 'Vendas hoje', icon: Activity },
-      { id: 'clientes', label: 'Clientes', icon: Users },
+      { id: 'clientes', label: 'Clientes', icon: Users, group: 'Clientes e sites' },
       { id: 'sites', label: 'Meus Sites', icon: Globe },
       { id: 'precos', label: 'Tabela de Preços', icon: Tags },
       { id: 'projetos', label: 'Projetos', icon: FolderKanban },
-      { id: 'financeiro', label: 'Financeiro', icon: CircleDollarSign },
+      { id: 'financeiro', label: 'Financeiro', icon: CircleDollarSign, group: 'Gestão' },
       { id: 'historico', label: 'Histórico', icon: History },
     ],
   },
