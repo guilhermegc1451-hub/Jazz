@@ -1,6 +1,5 @@
 import {
   Activity,
-  Radar,
   BarChart3, Building2, Filter, Briefcase, CalendarDays, CircleDollarSign, Clapperboard, FolderKanban, Globe, History, Images,
   LayoutGrid, LayoutDashboard, Lightbulb, ListChecks, Receipt, Tags, Users, type LucideIcon,
 } from 'lucide-react';
@@ -57,13 +56,12 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceDef> = {
     nav: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, mobile: true, group: 'Vendas' },
       { id: 'funil', label: 'Funil', icon: Filter, mobile: true },
-      { id: 'radar', label: 'Radar', icon: Radar, mobile: true },
       { id: 'vendas', label: 'Vendas', icon: Receipt, mobile: true },
       { id: 'hoje', label: 'Vendas hoje', icon: Activity },
       { id: 'clientes', label: 'Clientes', icon: Users, group: 'Clientes e sites' },
       { id: 'sites', label: 'Meus Sites', icon: Globe },
       { id: 'precos', label: 'Tabela de Preços', icon: Tags },
-      { id: 'projetos', label: 'Projetos', icon: FolderKanban },
+      { id: 'projetos', label: 'Projetos', icon: FolderKanban, mobile: true },
       { id: 'financeiro', label: 'Financeiro', icon: CircleDollarSign, group: 'Gestão' },
       { id: 'historico', label: 'Histórico', icon: History },
     ],

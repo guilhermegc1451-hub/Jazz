@@ -28,7 +28,6 @@ import { PDashboard } from './workspaces/personal/Dashboard';
 import { Sales } from './workspaces/personal/Sales';
 import { Funnel } from './workspaces/personal/Funnel';
 import { Today } from './workspaces/personal/Today';
-import { Radar } from './workspaces/personal/Radar';
 import { Customers } from './workspaces/personal/Customers';
 import { Products } from './workspaces/personal/Products';
 import { Pricing } from './workspaces/personal/Pricing';
@@ -51,7 +50,6 @@ const PAGES: Record<WorkspaceId, Record<string, ComponentType>> = {
   personal: {
     dashboard: PDashboard,
     funil: Funnel,
-    radar: Radar,
     vendas: Sales,
     hoje: Today,
     clientes: Customers,

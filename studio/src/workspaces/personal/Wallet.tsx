@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ClipboardCopy, MessageCircle, Plus, Radar, UserPlus } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ClipboardCopy, Filter, MessageCircle, Plus, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Tween } from '../../components/CountUp';
 import { LineChart, MonthBars } from '../../components/charts';
@@ -226,11 +226,11 @@ export function WalletSection() {
         <p>
           {hasLeads
             ? `${openLeads.length} ${openLeads.length === 1 ? 'empresa esperando' : 'empresas esperando'} seu próximo movimento.`
-            : 'Encontre empresas sem site perto de você e chame no WhatsApp.'}
+            : 'Cadastre os contatos no Funil e acompanhe cada conversa até a venda.'}
         </p>
         <div className="next-sale-actions">
-          <a className="btn primary" href={href('personal', 'radar')}>
-            <Radar aria-hidden /> Abrir o Radar
+          <a className="btn primary" href={href('personal', 'funil')}>
+            <Filter aria-hidden /> Abrir o Funil
           </a>
           <Button onClick={() => setForm('customer')}>Registrar cliente</Button>
         </div>

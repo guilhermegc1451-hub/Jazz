@@ -1,4 +1,4 @@
-type Variant = 'dashboard' | 'list' | 'grid' | 'board' | 'today' | 'radar';
+type Variant = 'dashboard' | 'list' | 'grid' | 'board' | 'today';
 
 const VARIANT: Record<string, Variant> = {
   dashboard: 'dashboard',
@@ -10,7 +10,6 @@ const VARIANT: Record<string, Variant> = {
   projetos: 'board',
   funil: 'board',
   hoje: 'today',
-  radar: 'radar',
 };
 
 const Line = ({ w, h = 12 }: { w: string; h?: number }) => <span className="sk" style={{ width: w, height: h }} />;
@@ -20,7 +19,7 @@ export function PageSkeleton({ page, ws }: { page: string; ws?: string }) {
   const v = VARIANT[page] ?? 'list';
   return (
     <div className="page-skeleton" data-variant={v} data-testid="page-skeleton" aria-busy="true" aria-label="Carregando">
-      {v !== 'today' && v !== 'radar' && (
+      {v !== 'today' && (
         <header className="page-head">
           <div className="sk-stack">
             <Line w="220px" h={26} />
@@ -38,18 +37,6 @@ export function PageSkeleton({ page, ws }: { page: string; ws?: string }) {
           <div className="today-hero sk-block" style={{ height: 196 }} />
           <div className="card sk-block today-trend" style={{ height: 330 }} />
         </>
-      )}
-      {v === 'radar' && (
-        <div className="radar-page">
-          <div className="radar-hero">
-            <Line w="160px" />
-            <Line w="200px" h={64} />
-            <Line w="320px" />
-          </div>
-          <div className="card sk-block radar-target" style={{ height: 196 }} />
-          <div className="card sk-block" style={{ height: 120 }} />
-          <div className="radar-map sk-block" style={{ borderRadius: 22 }} />
-        </div>
       )}
       {v === 'dashboard' && (
         <>

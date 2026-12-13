@@ -11,7 +11,7 @@ const parseRate = (s: string) => {
   return Number.isFinite(v) && v > 0 ? v : null;
 };
 
-/** Settings of the Jazzbit area: exchange rates, monthly goal and the Radar's WhatsApp message. */
+/** Settings of the Jazzbit area: exchange rates, monthly goal and the WhatsApp approach message. */
 export function JazzSettingsSection() {
   const { settings, save, canSave } = useJazzSettings();
   const [usd, setUsd] = useState(rate(settings.usd));
