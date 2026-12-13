@@ -5,7 +5,7 @@ import { Tween } from '../../components/CountUp';
 import { LineChart, MonthBars } from '../../components/charts';
 import { Button, Modal, Segmented } from '../../components/ui';
 import { daysBetween, today } from '../../lib/format';
-import { approachLink, approachText, CURRENCIES, fmtCurrency, type Currency, type JazzSettings } from '../../lib/jazz-settings';
+import { approachLink, CURRENCIES, fmtCurrency, type Currency, type JazzSettings, leadMessage } from '../../lib/jazz-settings';
 import { usePrefs } from '../../lib/hooks';
 import { href } from '../../lib/router';
 import { useStore } from '../../lib/store';
@@ -151,7 +151,7 @@ export function WalletSection() {
             <div className="list">
               {follow.map((l) => {
                 const late = daysBetween(l.next_contact!, t);
-                const wa = approachLink(l.phone, 'br', approachText(settings.approach, { empresa: l.company || l.name, cidade: l.city || '', nome }));
+                const wa = approachLink(l.phone, 'br', leadMessage(l, settings.approach, nome));
                 return (
                   <div key={l.id} className="follow-row">
                     <a className="follow-main" href={href('personal', 'funil', { open: l.id })}>

@@ -1,17 +1,19 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { MessageCircle, Plus, Trash2, UserCheck, Undo2, XCircle } from 'lucide-react';
+import { BellRing, MessageCircle, Plus, Trash2, UserCheck, Undo2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Kanban } from '../../components/Kanban';
 import { SchemaNotice } from '../../components/SchemaNotice';
 import { Button, confirmDialog, Field, FormModal, Modal, MoneyInput, PageHeader } from '../../components/ui';
-import { money, today } from '../../lib/format';
+import { daysBetween, money, today } from '../../lib/format';
+import { usePrefs, useOpenParam } from '../../lib/hooks';
+import { approachLink, leadMessage } from '../../lib/jazz-settings';
 import { BOARD_STAGES, closeLeadFlow, daysInStage, funnelStats, matchCustomer, positionBetween, STAGE_LABEL } from '../../lib/leads';
-import { whatsappLink } from '../../lib/proposal';
 import { attempt, useStore } from '../../lib/store';
 import type { Lead, LeadStage, NewRow, WebsiteProduct } from '../../lib/types';
+import { useJazzSettings } from '../../lib/use-jazz-settings';
+import { useAccess } from '../../lib/user-context';
 
 const SOURCES = ['Instagram', 'Indicação', 'Google', 'WhatsApp', 'Site', 'Outro'];
-const hasPhone = (p: string) => p.replace(/\D/g, '').length >= 10;
 const firstName = (n: string) => n.trim().split(/\s+/)[0] || '';
 const priceOf = (p?: WebsiteProduct | null) => (p ? (p.promo_price ?? p.price) : 0);
 
@@ -31,6 +33,19 @@ export function Funnel() {
   const lost = useMemo(() => leads.filter((l) => l.stage === 'perdido'), [leads]);
   const stats = useMemo(() => funnelStats(leads), [leads]);
   const now = new Date();
+  const t = today();
+  const { settings } = useJazzSettings();
+  const prefs = usePrefs();
+  const { user } = useAccess();
+  const nome = firstName(user?.name ?? prefs.displayName);
+  const cols = { city: !schema.missingColumns.leads?.includes('city'), next: !schema.missingColumns.leads?.includes('next_contact') };
+
+  // #/personal/funil?open=<id> (from the Dashboard's "Para chamar hoje")
+  useOpenParam((id) => {
+    const lead = leads.find((l) => l.id === id);
+    if (lead) setForm({ lead });
+    else toast('Esse lead não existe mais');
+  });
 
   const lastPosition = (stage: LeadStage) => board.filter((l) => l.stage === stage).reduce((m, l) => Math.max(m, l.position), 0);
 
@@ -123,10 +138,10 @@ export function Funnel() {
         onMove={onMove}
         onOpen={(l) => setForm({ lead: l })}
         empty={(c) => <div className="kanban-empty">{c === 'prospeccao' && !leads.length ? 'Clique em “Novo lead” para começar' : 'Arraste um cartão para cá'}</div>}
-        renderCard={(l) => <LeadCard lead={l} now={now} />}
+        renderCard={(l) => <LeadCard lead={l} now={now} today={t} wa={l.customer_id ? null : approachLink(l.phone, 'br', leadMessage(l, settings.approach, nome))} />}
       />
 
-      {form && <LeadForm lead={form.lead} products={data.website_products} nextPosition={lastPosition('prospeccao') + 1000} onClose={() => setForm(null)} />}
+      {form && <LeadForm lead={form.lead} cols={cols} products={data.website_products} nextPosition={lastPosition('prospeccao') + 1000} onClose={() => setForm(null)} />}
       {closing && (
         <CloseDialog
           closing={closing}
@@ -151,15 +166,21 @@ export function Funnel() {
   );
 }
 
-function LeadCard({ lead, now }: { lead: Lead; now: Date }) {
+function LeadCard({ lead, now, today: t, wa }: { lead: Lead; now: Date; today: string; wa: string | null }) {
   const days = daysInStage(lead, now);
+  const due = lead.next_contact && lead.next_contact <= t && lead.stage !== 'fechado' ? daysBetween(lead.next_contact, t) : null;
   return (
     <div className="lead-card">
+      {due != null && (
+        <span className="lead-due" data-late={due > 0 || undefined} title={due > 0 ? `Atrasado ${due} ${due === 1 ? 'dia' : 'dias'}` : 'Próximo contato é hoje'}>
+          <BellRing aria-hidden /> Chamar hoje
+        </span>
+      )}
       <div className="lead-card-top">
         <strong className="lead-name">{lead.name}</strong>
         {lead.value > 0 && <span className="lead-value num">{money(lead.value)}</span>}
       </div>
-      {lead.company && <div className="lead-company faint">{lead.company}</div>}
+      {(lead.company || lead.city) && <div className="lead-company faint">{[lead.company, lead.city].filter(Boolean).join(' · ')}</div>}
       <div className="lead-card-foot">
         <span className="faint" title="Tempo nesta etapa">
           {days === 0 ? 'Desde hoje' : `Há ${days} ${days === 1 ? 'dia' : 'dias'}`}
@@ -169,10 +190,10 @@ function LeadCard({ lead, now }: { lead: Lead; now: Date }) {
             <UserCheck /> Cliente criado
           </a>
         ) : (
-          hasPhone(lead.phone) && (
+          wa && (
             <a
               className="lead-wa"
-              href={whatsappLink(`Olá, ${firstName(lead.name)}!`, lead.phone)}
+              href={wa}
               target="_blank"
               rel="noreferrer"
               aria-label={`Chamar ${lead.name} no WhatsApp`}
@@ -187,7 +208,7 @@ function LeadCard({ lead, now }: { lead: Lead; now: Date }) {
   );
 }
 
-function LeadForm({ lead, products, nextPosition, onClose }: { lead?: Lead; products: WebsiteProduct[]; nextPosition: number; onClose: () => void }) {
+function LeadForm({ lead, cols, products, nextPosition, onClose }: { lead?: Lead; cols: { city: boolean; next: boolean }; products: WebsiteProduct[]; nextPosition: number; onClose: () => void }) {
   const { create, update, remove } = useStore();
   const [d, setD] = useState({
     name: lead?.name ?? '',
@@ -197,13 +218,26 @@ function LeadForm({ lead, products, nextPosition, onClose }: { lead?: Lead; prod
     product_id: lead?.product_id ?? null,
     value: lead ? lead.value : (null as number | null),
     notes: lead?.notes ?? '',
+    city: lead?.city ?? '',
+    next_contact: lead?.next_contact ?? null,
   });
   const active = products.filter((p) => p.active || p.id === d.product_id);
   const product = products.find((p) => p.id === d.product_id) ?? null;
 
   const save = () =>
     attempt(async () => {
-      const row = { ...d, name: d.name.trim(), company: d.company.trim(), phone: d.phone.trim(), source: d.source.trim(), value: d.value ?? priceOf(product) };
+      const { city, next_contact, ...base } = d;
+      const row = {
+        ...base,
+        name: d.name.trim(),
+        company: d.company.trim(),
+        phone: d.phone.trim(),
+        source: d.source.trim(),
+        value: d.value ?? priceOf(product),
+        // only sent when the database has the columns (phase 3)
+        ...(cols.city ? { city: city.trim() } : {}),
+        ...(cols.next ? { next_contact: next_contact || null } : {}),
+      };
       if (lead) await update('leads', lead.id, row);
       else
         await create('leads', {
@@ -286,6 +320,16 @@ function LeadForm({ lead, products, nextPosition, onClose }: { lead?: Lead; prod
             ))}
           </select>
         </Field>
+        {cols.city && (
+          <Field label="Cidade">
+            <input className="input" value={d.city} onChange={(e) => setD({ ...d, city: e.target.value })} maxLength={80} placeholder="Ex.: Mogi das Cruzes" />
+          </Field>
+        )}
+        {cols.next && (
+          <Field label="Próximo contato" hint="Aparece em “Para chamar hoje” no Dashboard.">
+            <input className="input" type="date" value={d.next_contact ?? ''} onChange={(e) => setD({ ...d, next_contact: e.target.value || null })} />
+          </Field>
+        )}
         <Field label="Valor estimado" hint={d.value == null && product ? `Sem valor, usa o preço de ${product.name}: ${money(priceOf(product))}` : undefined}>
           <MoneyInput value={d.value} onChange={(v) => setD({ ...d, value: v })} allowEmpty />
         </Field>

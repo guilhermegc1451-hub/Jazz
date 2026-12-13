@@ -80,3 +80,9 @@ export function approachLink(phone: string, country: Country, text: string): str
   if (local.length < 8 || n.length < 10) return null;
   return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
 }
+
+/** The WhatsApp text for a lead: the cold approach while it is in Prospecção, a plain greeting after that. */
+export function leadMessage(lead: { name: string; company: string; city?: string; stage: string }, tpl: string, nome: string): string {
+  if (lead.stage === 'prospeccao') return approachText(tpl, { empresa: lead.company || lead.name, cidade: lead.city ?? '', nome });
+  return `Olá, ${lead.name.trim().split(/\s+/)[0] || ''}!`;
+}

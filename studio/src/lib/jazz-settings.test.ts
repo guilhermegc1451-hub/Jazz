@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approachLink, approachText, convert, DEFAULT_SETTINGS, fmtCurrency, normPhone, readSettings } from './jazz-settings';
+import { approachLink, approachText, convert, DEFAULT_SETTINGS, fmtCurrency, normPhone, readSettings, leadMessage } from './jazz-settings';
 import type { WorkspaceSettings } from './types';
 
 const row = (data: Record<string, unknown>): WorkspaceSettings => ({ id: 's', workspace_id: 'personal', created_at: '', updated_at: '', data });
@@ -61,5 +61,18 @@ describe('currency', () => {
     expect(fmtCurrency(54000, 'USD', s)).toBe('$100.00');
     expect(fmtCurrency(59000, 'EUR', s)).toBe('100,00 €');
     expect(fmtCurrency(54000, 'BRL', s)).toBe('R$ 540,00');
+  });
+});
+
+describe('leadMessage', () => {
+  const tpl = 'Oi, aqui é o {nome}. Vi a {empresa} em {cidade}.';
+  it('uses the approach message while the lead is in Prospecção', () => {
+    expect(leadMessage({ name: 'Bruna Souza', company: 'Pizzaria Bella', city: 'Mogi', stage: 'prospeccao' }, tpl, 'Guilherme')).toBe('Oi, aqui é o Guilherme. Vi a Pizzaria Bella em Mogi.');
+  });
+  it('falls back to the person name when there is no company', () => {
+    expect(leadMessage({ name: 'Bruna', company: '', stage: 'prospeccao' }, tpl, 'G')).toBe('Oi, aqui é o G. Vi a Bruna em sua cidade.');
+  });
+  it('greets by first name once the conversation has started', () => {
+    expect(leadMessage({ name: 'Bruna Souza', company: 'Pizzaria Bella', city: 'Mogi', stage: 'proposta' }, tpl, 'G')).toBe('Olá, Bruna!');
   });
 });
