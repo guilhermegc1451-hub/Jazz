@@ -121,11 +121,10 @@ const RadarMap = forwardRef<RadarMapHandle, Props>(function RadarMap({ mode, pin
     fitBbox([s, n, w, e]) {
       const m = map.current;
       if (!m) return;
-      m.fitBounds([
-        [s, w],
-        [n, e],
-      ]);
-      if (m.getZoom() < 13) m.setZoom(13);
+      // Decide the final zoom first: fitBounds animates, so checking getZoom() afterwards reads the old value.
+      // A whole city is too big for one search; zoom 13 is the widest the map server answers quickly.
+      const bounds = L.latLngBounds([s, w], [n, e]);
+      m.setView(bounds.getCenter(), Math.max(13, m.getBoundsZoom(bounds)));
     },
     fitPoints(pts) {
       if (map.current && pts.length) map.current.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });

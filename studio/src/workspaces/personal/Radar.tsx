@@ -21,7 +21,8 @@ const COUNTRIES: { id: Country; label: string; center: [number, number] }[] = [
   { id: 'us', label: 'Estados Unidos', center: [28.5383, -81.3792] },
   { id: 'pt', label: 'Portugal', center: [38.7223, -9.1393] },
 ];
-const KEEP_SEARCHES = 20;
+const LIST_SEARCHES = 20; // the list shows the newest; older ones stay in the database
+const SAVE_MAX = 300; // best-scored results kept with a saved search
 const SHOW_MAX = 150;
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -49,7 +50,7 @@ function useSession<K extends keyof typeof session>(key: K) {
 
 /** Radar: find businesses without a website, call them on WhatsApp, send them to the funnel. */
 export function Radar() {
-  const { data, schema, create, remove } = useStore();
+  const { data, schema, create } = useStore();
   const { settings } = useJazzSettings();
   const prefs = usePrefs();
   const { user } = useAccess();
@@ -69,6 +70,7 @@ export function Radar() {
   const [scanning, setScanning] = useState(false);
   const [locating, setLocating] = useState(false);
   const [sent, setSent] = useState<Set<string>>(() => new Set());
+  const sending = useRef(new Set<string>());
 
   const hasLeads = !schema.missingTables.includes('leads');
   const canSave = !schema.missingTables.includes('prospect_searches');
@@ -113,8 +115,7 @@ export function Radar() {
       toast.success(`${found.length} ${found.length === 1 ? 'empresa mapeada' : 'empresas mapeadas'}`);
       if (canSave) {
         const label = `${SEGMENTS[segment].label} · ${loc.trim() || 'Área do mapa'}`;
-        const ok = await attempt(() => create('prospect_searches', { label, country, segment, results: found }, { silent: true }));
-        if (ok) for (const old of searches.slice(KEEP_SEARCHES - 1)) await attempt(() => remove('prospect_searches', old.id, { silent: true }));
+        await attempt(() => create('prospect_searches', { label, country, segment, results: found.slice(0, SAVE_MAX) }, { silent: true }));
       }
     } catch {
       toast.error('O servidor de mapas está ocupado. Tente de novo em alguns segundos.');
@@ -124,6 +125,10 @@ export function Radar() {
   };
 
   const toFunnel = async (r: Prospect) => {
+    // Marked before the request (in a ref, which a second tap sees at once) so it can't create the lead twice.
+    if (inFunnel(r) || sending.current.has(r.osm)) return;
+    sending.current.add(r.osm);
+    setSent((s) => new Set(s).add(r.osm));
     const last = data.leads.filter((l) => l.stage === 'prospeccao').reduce<number | undefined>((m, l) => (m == null || l.position > m ? l.position : m), undefined);
     const ok = await attempt(() =>
       create(
@@ -148,10 +153,14 @@ export function Radar() {
         { silent: true },
       ),
     );
-    if (ok) {
-      setSent((s) => new Set(s).add(r.osm));
-      toast.success('Mandado para o Funil');
-    }
+    sending.current.delete(r.osm);
+    if (ok) toast.success('Mandado para o Funil');
+    else
+      setSent((s) => {
+        const next = new Set(s);
+        next.delete(r.osm);
+        return next;
+      });
   };
 
   const openSearch = (id: string) => {
@@ -340,7 +349,7 @@ export function Radar() {
           <SchemaNotice phase={3} />
         ) : searches.length ? (
           <div className="list">
-            {searches.map((s) => {
+            {searches.slice(0, LIST_SEARCHES).map((s) => {
               const d = new Date(s.created_at);
               return (
                 <button key={s.id} type="button" className="saved-row" data-testid="saved-search" onClick={() => openSearch(s.id)}>
