@@ -28,12 +28,16 @@ function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-/** Rounds the top of the scale up to a 1/2/2.5/5 × 10ⁿ step so grid labels read cleanly. */
-export function niceMax(v: number): number {
-  if (v <= 0) return 1;
-  const p = 10 ** Math.floor(Math.log10(v));
-  for (const m of [1, 2, 2.5, 5, 10]) if (v <= m * p) return m * p;
-  return 10 * p;
+/** Axis ticks on a round step (1, 2, 2.5 or 5 × 10ⁿ), at most 5 intervals, always including zero. */
+export function niceTicks(min: number, max: number): number[] {
+  const lo = Math.min(0, min);
+  const hi = Math.max(0, max) === lo ? lo + 1 : Math.max(0, max);
+  const raw = (hi - lo) / 5;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const step = ([1, 2, 2.5, 5, 10].find((m) => raw <= m * p) ?? 10) * p;
+  const first = Math.floor(lo / step + 1e-9);
+  const last = Math.ceil(hi / step - 1e-9);
+  return Array.from({ length: last - first + 1 }, (_, k) => Number(((first + k) * step).toPrecision(12)) || 0);
 }
 
 export function LineChart({
@@ -56,17 +60,18 @@ export function LineChart({
   const [wrap, width] = useWidth<HTMLDivElement>();
   const [pick, setPick] = useState<number | null>(null);
   const tableId = useId();
-  const R = 56; // right axis
   const T = 10;
   const B = 26;
-  const W = Math.max(0, width - R);
   const all = series.flatMap((s) => s.data);
-  const hi = niceMax(Math.max(0, ...all));
-  const lo = Math.min(0, ...all) < 0 ? -niceMax(-Math.min(0, ...all)) : 0;
+  const ticks = niceTicks(Math.min(...all, 0), Math.max(...all, 0));
+  const lo = ticks[0];
+  const hi = ticks[ticks.length - 1];
+  // right axis as wide as its longest label (11px tabular figures ≈ 6.4px each)
+  const R = Math.min(96, Math.max(40, Math.max(...ticks.map((v) => axisFormat(v).length)) * 6.4 + 10));
+  const W = Math.max(0, width - R);
   const n = labels.length;
   const x = (i: number) => (n < 2 ? 0 : (i * W) / (n - 1));
   const y = (v: number) => T + (height - B - T) * (1 - (v - lo) / (hi - lo || 1));
-  const ticks = Array.from({ length: 5 }, (_, k) => lo + ((hi - lo) * k) / 4);
   const step = Math.ceil(n / 6);
   const shown = labels.map((_, i) => i % step === 0 || i === n - 1);
   // keep the last label clear of the one before it (end-anchored labels need ~48px)

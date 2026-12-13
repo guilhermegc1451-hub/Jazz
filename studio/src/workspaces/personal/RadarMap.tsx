@@ -47,7 +47,9 @@ const RadarMap = forwardRef<RadarMapHandle, Props>(function RadarMap({ mode, pin
       target = Math.min(m.getMaxZoom(), Math.max(m.getMinZoom(), (target ?? m.getZoom()) + d));
       m.setZoom(target);
     };
+    let alive = true; // Leaflet can still fire move/zoom events after remove(); ignore them
     m.on('zoomend', () => {
+      if (!alive) return;
       if (target != null && m.getZoom() !== target) m.setZoom(target);
       else target = null;
     });
@@ -72,6 +74,7 @@ const RadarMap = forwardRef<RadarMapHandle, Props>(function RadarMap({ mode, pin
       if (modeRef.current === 'mark') onPinRef.current({ kind: 'circle', lat: e.latlng.lat, lng: e.latlng.lng, r: 1500 });
     });
     m.on('moveend', () => {
+      if (!alive) return;
       const c = m.getCenter();
       lastView = { center: [c.lat, c.lng], zoom: m.getZoom() };
     });
@@ -79,7 +82,11 @@ const RadarMap = forwardRef<RadarMapHandle, Props>(function RadarMap({ mode, pin
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
     return () => {
+      alive = false;
       ro.disconnect();
+      // remove() leaves Leaflet's 250 ms end-of-zoom timer behind; if a zoom is running it would
+      // read the pane remove() just deleted. Mark the zoom as over so that timer does nothing.
+      (m as unknown as { _animatingZoom: boolean })._animatingZoom = false;
       m.remove();
       map.current = null;
     };

@@ -261,6 +261,7 @@ img { display: block; max-width: 100%; }
 .card-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
 
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar > * { min-width: 0; max-width: 100%; }
 
 /* stat tiles */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
@@ -1047,7 +1048,7 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 }
 .kanban-empty { font-size: 12px; color: var(--faint); padding: 14px 6px; text-align: center; border: 1px dashed var(--border); border-radius: 10px; }
 @media (max-width: 640px) {
-  .kanban { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 0 16px; }
+  .kanban { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: 0 -14px; padding: 0 14px 8px; scroll-padding: 0 14px; }
   .kanban-col { scroll-snap-align: start; }
   /* Auto-scroll moves a few pixels at a time; mandatory snapping would turn each step into a whole column. */
   .kanban[data-dragging='true'] { scroll-snap-type: none; }
@@ -1214,7 +1215,7 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 .eyebrow-dot { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
 .eyebrow-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
 .period-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.scroll-x { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.scroll-x { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .scroll-x::-webkit-scrollbar { display: none; }
 .period-card .seg { border-radius: 999px; padding: 3px; }
 .period-card .seg button { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; transition: color 220ms var(--ease-in-out); }
@@ -1244,7 +1245,7 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
 
 /* ---------- Vendas hoje ---------- */
 .today-head { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 8px 0 22px; }
-.today-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; color: var(--text-2); }
+.today-eyebrow { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; max-width: 100%; font-size: 11.5px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; color: var(--text-2); }
 .today-eyebrow i, .today-clock i, .today-compare i { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); display: inline-block; }
 .today-head h1 { margin: 0; font-family: var(--display); font-size: clamp(38px, 9vw, 56px); line-height: 1; letter-spacing: -0.035em; }
 .today-clock { font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 12.5px; letter-spacing: 0.08em; color: var(--text-2); }
@@ -1256,7 +1257,9 @@ html[data-vt='reveal']::view-transition-new(root) { animation: none; mix-blend-m
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 .today-label, .today-kicker { font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
-.today-total { font-family: var(--display); font-weight: 700; font-size: clamp(46px, 14vw, 76px); line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+/* sized by the number of characters so R$ 1.296.453,50 still fits a 320px phone; never truncated */
+.today-hero { container-type: inline-size; }
+.today-total { font-family: var(--display); font-weight: 700; font-size: clamp(24px, calc(100cqi / (var(--len, 10) * 0.62)), 76px); white-space: nowrap; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .today-compare { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; font-size: 13.5px; color: var(--muted); }
 .today-compare b { color: var(--good); font-weight: 700; }
 .today-compare b[data-down] { color: var(--bad); }
@@ -1277,7 +1280,7 @@ button, a, [role='button'], [role='radio'], .lead-wa { touch-action: manipulatio
 .radar-step { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; font-weight: 600; font-size: 15px; }
 .radar-step b { font-family: var(--display); font-size: 12px; letter-spacing: 0.14em; color: var(--faint); font-variant-numeric: tabular-nums; }
 .radar-target { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border-radius: 20px; }
-.radar-field { display: grid; gap: 6px; min-width: 0; }
+.radar-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .radar-field label { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
 .radar-input { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 6px 0 12px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--surface-2); }
 .radar-input:focus-within { border-color: var(--text-2); }

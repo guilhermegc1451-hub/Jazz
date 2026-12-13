@@ -20,7 +20,7 @@ export const PERIODS: { days: Period; label: string; long: string }[] = [
 const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 export function pctChange(a: number, b: number): number {
-  return b ? Math.round(((a - b) / Math.abs(b)) * 100) : a ? 100 : 0;
+  return b ? Math.round(((a - b) / Math.abs(b)) * 100) : Math.sign(a) * 100;
 }
 
 export function periodRange(days: Period, now: Date) {

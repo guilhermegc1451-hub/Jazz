@@ -30,6 +30,8 @@ describe('pctChange', () => {
   it('never divides by zero', () => {
     expect(pctChange(0, 0)).toBe(0);
     expect(pctChange(5, 0)).toBe(100);
+    // from nothing to a loss is a fall, not a rise
+    expect(pctChange(-5, 0)).toBe(-100);
   });
 });
 

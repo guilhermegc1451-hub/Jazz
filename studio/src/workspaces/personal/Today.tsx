@@ -72,7 +72,7 @@ export function Today() {
 
       <section className="today-hero" aria-label="Valor vendido hoje">
         <span className="today-label">Valor vendido registrado</span>
-        <span className="today-total" data-testid="today-total">
+        <span className="today-total" data-testid="today-total" style={{ '--len': money(t.total).length } as React.CSSProperties}>
           <Tween value={t.total} format={money} />
         </span>
         <span className="today-compare" data-testid="today-compare">

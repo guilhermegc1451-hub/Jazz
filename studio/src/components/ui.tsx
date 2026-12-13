@@ -461,17 +461,20 @@ export function useDateRange(initial: RangePreset = 'all') {
 export function DateRangeFilter({ ctl }: { ctl: ReturnType<typeof useDateRange> }) {
   return (
     <div className="row wrap">
-      <Segmented
-        value={ctl.preset}
-        onChange={ctl.setPreset}
-        options={[
-          { value: 'all', label: 'Tudo' },
-          { value: 'month', label: 'Este mês' },
-          { value: '30d', label: '30 dias' },
-          { value: 'year', label: 'Este ano' },
-          { value: 'custom', label: 'Período' },
-        ]}
-      />
+      {/* five chips are wider than a 320px phone: they scroll sideways inside their own row */}
+      <div className="scroll-x">
+        <Segmented
+          value={ctl.preset}
+          onChange={ctl.setPreset}
+          options={[
+            { value: 'all', label: 'Tudo' },
+            { value: 'month', label: 'Este mês' },
+            { value: '30d', label: '30 dias' },
+            { value: 'year', label: 'Este ano' },
+            { value: 'custom', label: 'Período' },
+          ]}
+        />
+      </div>
       {ctl.preset === 'custom' && (
         <div className="row">
           <input className="input" type="date" style={{ height: 34, width: 150 }} value={ctl.range.from || ''} onChange={(e) => ctl.setRange({ ...ctl.range, from: e.target.value || null })} aria-label="De" />
